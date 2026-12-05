@@ -2,6 +2,7 @@
 import { Lobster, Montserrat } from "next/font/google";
 import Header from "@/components/Header";
 import "@/styles/botanical-theme.css";
+import "@/styles/responsive-main.css";
 
 const sans = Montserrat({
   subsets: ["vietnamese", "latin"],

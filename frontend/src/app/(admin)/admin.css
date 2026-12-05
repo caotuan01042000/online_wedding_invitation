@@ -380,3 +380,60 @@
 .ad h1,.ad nav h2,.ad .card h3,.ad .mb h3{font-family:Georgia,"Times New Roman",serif;color:#43553A}
 .ad .tag{background:#E4EBD8;color:#43553A}
 .ad .tag.off{background:#F6E1DA;color:#B5533C}
+
+/* ===================== RESPONSIVE PHONE ===================== */
+.ad { min-height: 100dvh; }
+.ad .main { overflow-x: hidden; }
+.ad input, .ad select, .ad textarea { min-width: 0; }          /* datetime-local không tràn */
+.ad .grid { grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }
+.ad .acts { flex-wrap: wrap; }
+.ad .pg { flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  /* menu: thanh cuộn ngang, dính trên cùng */
+  .ad nav {
+    position: sticky; top: 0; z-index: 20;
+    flex-direction: row; flex-wrap: nowrap; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding: 10px 12px;
+  }
+  .ad nav h2 { display: none; }
+  .ad nav a {
+    flex: none; white-space: nowrap;
+    padding: 8px 14px; font-size: 14px;
+    border: 1px solid #E6DCC6; border-radius: 999px;
+  }
+  .ad nav a.on { border-color: #687C52; }
+
+  .ad .main { padding: 16px 12px; }
+  .ad h1 { font-size: 20px; margin-bottom: 14px; }
+
+  /* 16px để iOS không tự zoom khi focus */
+  .ad input, .ad select, .ad textarea { font-size: 16px; }
+
+  /* thanh công cụ: xếp dọc, nút full chiều ngang */
+  .ad .bar { flex-direction: column; align-items: stretch; }
+  .ad .bar form { width: 100%; min-width: 0; }
+  .ad .bar > .b, .ad .bar > select { width: 100%; text-align: center; box-sizing: border-box; }
+
+  .ad .card { padding: 16px; }
+  .ad th, .ad td { padding: 10px; }
+
+  /* form thiệp */
+  .ad .two, .ad .rowi, .ad .rowg { grid-template-columns: 1fr; }
+  .ad .rowi[style] { grid-template-columns: 1fr !important; }   /* PublishBox dùng style inline */
+  .ad form .acts { flex-direction: column-reverse; }
+  .ad form .acts .b { width: 100%; text-align: center; box-sizing: border-box; }
+
+  /* modal dạng bottom-sheet */
+  .ad .mo { padding: 10px; align-items: flex-end; }
+  .ad .mb { padding: 20px 16px; border-radius: 16px; max-height: 92dvh; }
+  .ad .mb .row { flex-direction: column-reverse; }
+  .ad .mb .row .b { width: 100%; }
+
+  /* media manager */
+  .ad .mm-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .ad .mm-item img { height: 120px; }
+
+  .ad .pg { justify-content: space-between; }
+}

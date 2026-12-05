@@ -1,0 +1,72 @@
+/* ===================== RESPONSIVE PHONE (home + list-templates) ===================== */
+body .hm { min-height: 100dvh; }
+body .hm img, body .hm iframe { max-width: 100%; }
+
+@media (max-width: 860px) {
+  /* header: logo + nút ở hàng trên, menu thành hàng cuộn ngang bên dưới */
+  body .hm .top { flex-wrap: wrap; padding: 10px 14px; gap: 8px 10px; }
+  body .hm .logo { font-size: 20px; }
+  body .hm .mark { width: 30px; height: 30px; font-size: 16px; }
+  body .hm .who { gap: 6px; }
+  body .hm .top nav {
+    display: flex; order: 3; width: 100%; margin: 0;
+    justify-content: center; gap: 22px; font-size: 14px;
+    overflow-x: auto; white-space: nowrap;
+  }
+
+  body .hm .hero { padding: 36px 18px 24px; gap: 24px; text-align: center; }
+  body .hm .cta { justify-content: center; }
+  body .hm .quote { font-size: 16px; }
+
+  body .hm .sec { padding: 56px 18px; }
+  body .hm .sec h2 { font-size: clamp(22px, 6vw, 30px); }
+  body .hm .sub { margin-bottom: 32px; }
+
+  body .hm .split { gap: 32px; }
+  body .hm .sec.split.dark { padding-left: 18px; padding-right: 18px; }
+  body .hm .stat { padding: 20px; }
+  body .hm .big b { font-size: 48px; }
+  body .hm .mini { height: 340px; }
+
+  body .hm .steps li { gap: 14px; }
+  body .hm .ic { width: 48px; height: 48px; font-size: 18px; }
+  body .hm .steps:before { left: 23px; }
+  body .hm .steps b { font-size: 19px; }
+
+  body .hm .faq details { padding: 0 16px; }
+  body .hm .faq summary { padding: 16px 0; }
+
+  body .hm .foot { flex-direction: column; padding: 28px 18px; }
+
+  /* gallery list-templates */
+  body .hm .gallery { padding: 16px 14px 48px; }
+  body .hm .gallery-heading h1 { font-size: 22px; }
+}
+
+@media (max-width: 480px) {
+  body .hm .btn { padding: 10px 20px; }
+  body .hm .btn.lg { padding: 13px 26px; font-size: 16px; width: 100%; text-align: center; }
+  body .hm .cta .btn { flex: 1 1 100%; text-align: center; }
+
+  /* điện thoại minh họa ở hero: thu nhỏ cho vừa màn hình */
+  body .hm .phones { height: 300px; }
+  body .hm .phone { width: 135px; height: 270px; padding: 22px 12px; border-width: 5px; border-radius: 24px; gap: 10px; }
+  body .hm .phone i { height: 100px; }
+
+  /* carousel mẫu */
+  body .hm .cf { height: 360px; }
+  body .hm .cf .s { width: 170px; height: 300px; margin-left: -85px; }
+  body .hm .nv { width: 38px; height: 38px; margin-top: -19px; font-size: 22px; }
+
+  body .hm .trio { gap: 6px; font-size: 12px; }
+  body .hm .trio b { font-size: 20px; }
+
+  body .hm .template-grid { gap: 8px; }
+  body .hm .template-names { font-size: 14px; }
+  body .hm .template-badge { top: 8px; right: 6px; }
+}
+
+@media (max-width: 340px) {
+  body .hm .logo .script { font-size: 18px; }
+  body .hm .top nav { gap: 14px; font-size: 13px; }
+}
