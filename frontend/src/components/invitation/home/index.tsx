@@ -1,18 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import "./home.css";
 
 interface Me { username: string; full_name: string | null; role: "admin" | "user" }
 
+function SafeImg({ src, className, alt = "" }: { src: string; className?: string; alt?: string }) {
+  const [bad, setBad] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+
+  // Ảnh có thể lỗi trước khi React hydrate, nên check lại một lần sau khi mount.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setBad(true);
+  }, []);
+
+  if (bad) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} src={src} alt={alt} className={className} onError={() => setBad(true)} />;
+}
+
 const TEMPLATES = [
-  { code: "rose",   name: "Hồng phấn",     a: "#8A9A72", b: "#43553A", href: "/", ready: true },
-  { code: "dragon", name: "Rồng phượng",   a: "#43553A", b: "#A18343", href: "/template", ready: true },
-  { code: "green",  name: "Song Hỷ - Hồng", a: "#687C52", b: "#C9B27A", href: "", ready: false },
-  { code: "cream",  name: "Tối giản - Đen", a: "#A18343", b: "#EBD9A8", href: "", ready: false },
-  { code: "peony",  name: "Mẫu đơn",       a: "#43553A", b: "#8A9A72", href: "", ready: false },
+  { code: "rose",   name: "Hồng phấn",      a: "#8A9A72", b: "#43553A", href: "/",         ready: true,  img: "/home/template-forest.png" },
+  { code: "dragon", name: "Rồng phượng",    a: "#43553A", b: "#A18343", href: "/template", ready: true,  img: "/home/template-dragon.png" },
+  { code: "green",  name: "Song Hỷ - Hồng", a: "#687C52", b: "#C9B27A", href: "",          ready: false, img: "/home/template-green.png" },
+  { code: "cream",  name: "Tối giản - Đen", a: "#A18343", b: "#EBD9A8", href: "",          ready: false, img: "/home/template-cream.png" },
+  { code: "peony",  name: "Mẫu đơn",        a: "#43553A", b: "#8A9A72", href: "",          ready: false, img: "/home/template-peony.png" },
 ];
 
 const STEPS = [
@@ -75,8 +90,8 @@ export default function HomePage() {
           </div>
         </div>
         <div className="phones" aria-hidden>
-          <div className="phone p1"><i /><b /><em /></div>
-          <div className="phone p2"><i /><b /><em /></div>
+          <div className="phone p1"><i /><b /><em /><SafeImg src="/home/hero-1.jpg" className="phone-img" /></div>
+          <div className="phone p2"><i /><b /><em /><SafeImg src="/home/hero-2.jpg" className="phone-img" /></div>
         </div>
       </section>
 
@@ -88,6 +103,7 @@ export default function HomePage() {
           <button className="nv l" onClick={() => setA((a + N - 1) % N)} aria-label="Mẫu trước">‹</button>
           {TEMPLATES.map((t, i) => (
             <div key={t.code} className="s" style={slide(i)} onClick={() => setA(i)} role="img" aria-label={t.name}>
+              <SafeImg src={t.img} className="s-img" />
               <span>{t.name}</span>
               {!t.ready && <em>Sắp ra mắt</em>}
             </div>

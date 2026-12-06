@@ -831,3 +831,53 @@
   background: #000;
   border-top: 1px solid rgba(255, 45, 149, .25)
 }
+
+/* ảnh trong điện thoại hero */
+.hm .phone { overflow: hidden }
+.hm .phone .phone-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2
+}
+
+/* ảnh trong thẻ carousel */
+.hm .cf .s { overflow: hidden }
+.hm .cf .s .s-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;  
+  transition: object-position 1.2s ease; 
+}
+
+.hm .cf .s:hover .s-img {
+  object-position: 50% 100%;  
+  transition: object-position 8s linear; 
+}
+
+.hm .cf .s:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, rgba(0, 0, 0, .6));
+  pointer-events: none
+}
+.hm .cf .s span,
+.hm .cf .s em { position: relative; z-index: 2 }
+
+@media (hover: none) {
+  .hm .cf .s.on .s-img {
+    object-position: 50% 100%;
+    transition: object-position 8s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm .cf .s .s-img,
+  .hm .cf .s:hover .s-img { transition: none }
+}

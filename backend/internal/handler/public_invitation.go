@@ -3,14 +3,27 @@ package handler
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 
 	"online-wedding-invitation/internal/domain/invitation"
+	"online-wedding-invitation/internal/domain/wish"
 )
+
+
+type createWishReq struct {
+	InvitationCode string         `json:"code"`          // required, 2-50 chars [a-z0-9_-], must match a key in the FE registry, immutable
+	GuestName      string         `json:"guest_name"`    // required, max 150 chars
+	Content        string         `json:"content"`       // required, max 500 chars
+}
 
 type PublicInvitationStore interface {
 	RenderPublished(ctx context.Context, slug string) (*invitation.Render, error)
+}
+
+type PublicWishStore interface {
+	Create(ctx context.Context, n wish.NewWish) (*wish.Wish, error)
 }
 
 type Public struct {
@@ -32,5 +45,38 @@ func (h *Public) Render(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 	default:
 		writeJSON(w, http.StatusOK, out)
+	}
+}
+
+func( h *Public) SendWishs(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("ádasddd")
+
+	var req createWishReq
+	if err := decodeJSON(w, r, &req, 16<<10); err != nil {
+		writeError(w, http.StatusBadRequest, "dữ liệu gửi lên không hợp lệ")
+		return
+	}
+	
+	t, err := h.Wishs.Create(r.Context(), wish.NewWish{
+		InvitationID: req.InvitationCode,
+		GuestName:    &req.GuestName,
+		Content:        &req.Content,
+	})
+	if err != nil {
+		h.failWish(w, err, "create wish")
+		return
+	}
+	writeJSON(w, http.StatusCreated, t)
+}
+
+func (h *Admin) failWish(w http.ResponseWriter, err error, op string) {
+	switch {
+	case errors.Is(err, wish.ErrNotFound):
+		writeError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, wish.ErrCodeTaken), errors.Is(err, wish.ErrInUse):
+		writeError(w, http.StatusConflict, err.Error())
+	default:
+		log.Printf("%s: %v", op, err)
+		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 	}
 }
