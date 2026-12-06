@@ -282,7 +282,7 @@ func (s *Store) GetByID(ctx context.Context, id string) (*Detail, error) {
 
 // RenderByID gathers everything a template needs. It does NOT check status (admin preview of drafts).
 func (s *Store) RenderByID(ctx context.Context, id string) (*Render, error) {
-	r := &Render{Wishes: []map[string]any{}}
+	r := &Render{Wishes: []RenderWish{}}
 
 	var tplConfig, custom map[string]any
 	err := s.pool.QueryRow(ctx, `
@@ -312,6 +312,9 @@ func (s *Store) RenderByID(ctx context.Context, id string) (*Render, error) {
 		return nil, err
 	}
 	if r.Media, err = s.loadMedia(ctx, id); err != nil {
+		return nil, err
+	}
+	if r.Wishes, err = s.loadWishes(ctx, id); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -500,4 +503,25 @@ func (s *Store) SetStatus(ctx context.Context, id, status string) error {
 		return ErrNotFound
 	}
 	return nil
+}
+
+// 50 lời chúc mới nhất đang hiển thị.
+func (s *Store) loadWishes(ctx context.Context, id string) ([]RenderWish, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT id::text, guest_name, message, created_at
+		FROM tbl_wishes WHERE invitation_id = $1::uuid AND is_visible
+		ORDER BY created_at DESC LIMIT 50`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []RenderWish{}
+	for rows.Next() {
+		var x RenderWish
+		if err := rows.Scan(&x.ID, &x.GuestName, &x.Message, &x.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, x)
+	}
+	return items, rows.Err()
 }

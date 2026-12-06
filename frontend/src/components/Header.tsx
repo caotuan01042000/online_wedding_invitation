@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,6 +12,7 @@ interface Me {
 
 export default function Header() {
   const [me, setMe] = useState<Me | null>(null);
+  const [loaded, setLoaded] = useState(false); // tránh nháy nút trước khi biết là admin
   const router = useRouter();
 
   useEffect(() => {
@@ -26,6 +26,8 @@ export default function Header() {
         }
       } catch (err) {
         console.error("Không thể lấy thông tin user:", err);
+      } finally {
+        setLoaded(true);
       }
     };
 
@@ -42,6 +44,8 @@ export default function Header() {
     }
   };
 
+  const isAdmin = me?.role === "admin";
+
   return (
     <header className="top">
       <Link href="/home" className="logo">
@@ -55,23 +59,20 @@ export default function Header() {
         <a href="#faq">Hỏi đáp</a>
       </nav>
 
-      <div className="who">
-        {me && (
-          <span className="hello">
-            Xin chào, {me.full_name || me.username}
-          </span>
-        )}
+      {/* Admin đăng nhập thì ẩn cả cụm: Xin chào / Trang quản trị / Đăng xuất */}
+      {loaded && !isAdmin && (
+        <div className="who">
+          {me && (
+            <span className="hello">
+              Xin chào, {me.full_name || me.username}
+            </span>
+          )}
 
-        {me?.role === "admin" && (
-          <Link href="/admin" className="btn ghost sm">
-            Trang quản trị
-          </Link>
-        )}
-
-        <button className="btn sm" onClick={logout}>
-          Đăng xuất
-        </button>
-      </div>
+          <button className="btn sm" onClick={logout}>
+            Đăng xuất
+          </button>
+        </div>
+      )}
     </header>
   );
 }

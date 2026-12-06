@@ -3,8 +3,11 @@ package router
 import (
 	"encoding/json"
 	"log"
+	"net"
 	"net/http"
 	"runtime/debug"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -56,3 +59,40 @@ func jsonError(w http.ResponseWriter, code int, msg string) {
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
+func rateLimit(max int, window time.Duration) middleware {
+	var mu sync.Mutex
+	hits := map[string][]time.Time{}
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ip, now := clientIP(r), time.Now()
+			mu.Lock()
+			recent := hits[ip][:0]
+			for _, t := range hits[ip] {
+				if now.Sub(t) < window {
+					recent = append(recent, t)
+				}
+			}
+			if len(recent) >= max {
+				hits[ip] = recent
+				mu.Unlock()
+				w.Header().Set("Retry-After", "60")
+				jsonError(w, http.StatusTooManyRequests, "gửi quá nhiều, vui lòng thử lại sau")
+				return
+			}
+			hits[ip] = append(recent, now)
+			mu.Unlock()
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// Sau proxy Next thì RemoteAddr là IP container frontend, nên đọc X-Forwarded-For.
+func clientIP(r *http.Request) string {
+	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+		return strings.TrimSpace(strings.Split(xff, ",")[0])
+	}
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}

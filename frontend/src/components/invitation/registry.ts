@@ -7,6 +7,7 @@ import ForestTemplate from "./templates/forest";
 import BotanicalTemplate from "./templates/botanical";
 import CrimsonTemplate from "./templates/crimson";
 import SongHacTemplate from "./templates/songhac";
+import SongPhungXanhTemplate from "./templates/songphungxanh";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 export const registry: Record<string, ComponentType<TemplateProps>> = {
@@ -17,4 +18,5 @@ export const registry: Record<string, ComponentType<TemplateProps>> = {
   botanical: BotanicalTemplate,
   crimson: CrimsonTemplate,
   songhac: SongHacTemplate,
+  songphungxanh: SongPhungXanhTemplate,
 };
