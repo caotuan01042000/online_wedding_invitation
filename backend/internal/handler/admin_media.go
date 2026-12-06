@@ -220,3 +220,31 @@ func (h *Admin) failMedia(w http.ResponseWriter, err error, op string) {
 		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 	}
 }
+
+// SetMediaFocus sets which point of the image must stay visible when it is cropped.
+//
+//	PATCH /api/admin/invitations/{id}/media/{mediaId}/focus
+//	Cookie: token (admin)
+//	Body  : {"x": 50, "y": 25}  (percent, 0-100, max 1KB)
+//	204   : success, no body
+//	404   : not found
+//	422   : x or y out of range
+func (h *Admin) SetMediaFocus(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		X *int `json:"x"`
+		Y *int `json:"y"`
+	}
+	if err := decodeJSON(w, r, &req, 1<<10); err != nil {
+		writeError(w, http.StatusBadRequest, "dữ liệu gửi lên không hợp lệ")
+		return
+	}
+	if req.X == nil || req.Y == nil || *req.X < 0 || *req.X > 100 || *req.Y < 0 || *req.Y > 100 {
+		writeFields(w, map[string]string{"x": "từ 0 đến 100", "y": "từ 0 đến 100"})
+		return
+	}
+	if err := h.Media.SetFocus(r.Context(), r.PathValue("id"), r.PathValue("mediaId"), *req.X, *req.Y); err != nil {
+		h.failMedia(w, err, "set media focus")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

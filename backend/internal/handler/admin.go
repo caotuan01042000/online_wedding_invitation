@@ -43,6 +43,7 @@ type MediaStore interface {
 	Add(ctx context.Context, n media.NewMedia) (*media.Media, []string, error)
 	Delete(ctx context.Context, invID, id string) (string, error)
 	Reorder(ctx context.Context, invID string, ids []string) error
+	SetFocus(ctx context.Context, invID, id string, x, y int) error
 }
 
 type Admin struct {

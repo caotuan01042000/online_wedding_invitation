@@ -62,4 +62,5 @@ func registerAdminRoutes(mux *http.ServeMux, secret []byte, users handler.UserSt
 	mux.HandleFunc("DELETE /api/admin/invitations/{id}/media/{mediaId}", admin(h.DeleteMedia))
 
 	mux.HandleFunc("PATCH /api/admin/invitations/{id}/status", admin(h.SetInvitationStatus))
+	mux.HandleFunc("PATCH /api/admin/invitations/{id}/media/{mediaId}/focus", admin(h.SetMediaFocus))
 }

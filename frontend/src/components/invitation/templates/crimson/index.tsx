@@ -290,6 +290,7 @@ export default function CrimsonTemplate({ data, preview }: TemplateProps) {
   const calUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Đám cưới ${W.groom.short} & ${W.bride.short}`)}&dates=${fmt(d)}/${fmt(new Date(d.getTime() + 5 * 3600e3))}&location=${encodeURIComponent(place)}`;
   const mapUrl = W.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
   const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
+  const POS = data.media.photos.map((p) => p.pos ?? "50% 30%");
 
   const slide = (i: number): React.CSSProperties => {
     let o = i - a;

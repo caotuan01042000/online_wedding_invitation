@@ -126,7 +126,7 @@ export default function RoseTemplate({ data }: TemplateProps) {
   const photos = data.media.photos;
   const N = photos.length || 6; // no photos yet: 6 placeholders
   const cover = data.media.cover_url;
-  const phStyle = (i: number) => (photos[i] ? { background: `url(${photos[i].url}) center/cover` } : shade(i));
+  const phStyle = (i: number) => (photos[i] ? { background: `url(${photos[i].url}) ${photos[i].pos ?? "50% 30%"}/cover` } : shade(i));
 
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState<number | null>(null);

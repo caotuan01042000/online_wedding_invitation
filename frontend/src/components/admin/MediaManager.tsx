@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api, upload, ApiError } from "@/lib/api";
+import FocusEditor from "./FocusEditor";
 
 export interface MediaItem {
   id: string;
@@ -10,6 +11,8 @@ export interface MediaItem {
   mime_type: string;
   size_bytes: number;
   sort_order: number;
+  focus_x?: number;
+  focus_y?: number;
 }
 
 const IMG = "image/jpeg,image/png,image/webp";
@@ -43,6 +46,7 @@ export default function MediaManager({ invitationId, items, onChange }: { invita
 function Group({ g, invitationId, items, onChange }: { g: (typeof GROUPS)[number]; invitationId: string; items: MediaItem[]; onChange: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState<MediaItem | null>(null);
   const base = `/api/admin/invitations/${invitationId}/media`;
   const full = g.multi && items.length >= g.max;
 
@@ -104,7 +108,10 @@ function Group({ g, invitationId, items, onChange }: { g: (typeof GROUPS)[number
       <div className="mm-grid">
         {items.map((m, i) => (
           <div className="mm-item" key={m.id}>
-            {g.kind === "music" ? <audio controls src={m.url} /> : <img src={m.url} alt={g.title} loading="lazy" />}
+            {g.kind === "music" ? <audio controls src={m.url} /> : <img src={m.url} alt={g.title} loading="lazy" style={{ objectPosition: `${m.focus_x ?? 50}% ${m.focus_y ?? 30}%` }} />}
+            {g.kind !== "music" && g.kind !== "qr" && (
+              <button type="button" className="b g s" onClick={() => setEditing(m)}>Vị trí</button>
+            )}
             <div className="acts">
               {g.kind === "photo" && (
                 <>
@@ -123,6 +130,7 @@ function Group({ g, invitationId, items, onChange }: { g: (typeof GROUPS)[number
         <input type="file" hidden accept={g.accept} multiple={g.multi} disabled={busy || full} onChange={pick} />
       </label>
       {error && <p className="err" role="alert">{error}</p>}
+      {editing && <FocusEditor invitationId={invitationId} item={editing} onClose={() => setEditing(null)} onSaved={onChange} />}
     </div>
   );
 }

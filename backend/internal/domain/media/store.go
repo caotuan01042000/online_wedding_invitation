@@ -21,13 +21,14 @@ func pgCode(err error) string {
 	return ""
 }
 
-const cols = `id::text, invitation_id::text, kind, url, mime_type, size_bytes, sort_order, created_at`
+const cols = `id::text, invitation_id::text, kind, url, mime_type, size_bytes, sort_order, created_at, focus_x, focus_y`
 
 type scanner interface{ Scan(dest ...any) error }
 
 func scan(row scanner) (*Media, error) {
 	var m Media
-	if err := row.Scan(&m.ID, &m.InvitationID, &m.Kind, &m.URL, &m.MimeType, &m.SizeBytes, &m.SortOrder, &m.CreatedAt); err != nil {
+	if err := row.Scan(&m.ID, &m.InvitationID, &m.Kind, &m.URL, &m.MimeType, &m.SizeBytes, &m.SortOrder, &m.CreatedAt,
+		&m.FocusX, &m.FocusY); err != nil {
 		return nil, err
 	}
 	return &m, nil
@@ -166,4 +167,21 @@ func (s *Store) Reorder(ctx context.Context, invID string, ids []string) error {
 		}
 	}
 	return tx.Commit(ctx)
+}
+
+// SetFocus stores the focal point (0-100 percent) of one image.
+func (s *Store) SetFocus(ctx context.Context, invID, id string, x, y int) error {
+	tag, err := s.pool.Exec(ctx,
+		`UPDATE tbl_media SET focus_x = $3, focus_y = $4 WHERE id = $1::uuid AND invitation_id = $2::uuid`,
+		id, invID, x, y)
+	if err != nil {
+		if pgCode(err) == "22P02" {
+			return ErrNotFound
+		}
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

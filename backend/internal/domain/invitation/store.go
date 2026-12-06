@@ -3,6 +3,7 @@ package invitation
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -412,7 +413,7 @@ func (s *Store) loadGifts(ctx context.Context, id string) ([]RenderGift, error) 
 func (s *Store) loadMedia(ctx context.Context, id string) (RenderMedia, error) {
 	m := RenderMedia{Photos: []map[string]string{}}
 	rows, err := s.pool.Query(ctx, `
-		SELECT id::text, kind, url FROM tbl_media
+		SELECT id::text, kind, url, focus_x, focus_y FROM tbl_media
 		WHERE invitation_id = $1::uuid AND kind <> 'qr'
 		ORDER BY sort_order, created_at`, id)
 	if err != nil {
@@ -421,7 +422,8 @@ func (s *Store) loadMedia(ctx context.Context, id string) (RenderMedia, error) {
 	defer rows.Close()
 	for rows.Next() {
 		var mid, kind, url string
-		if err := rows.Scan(&mid, &kind, &url); err != nil {
+		var fx, fy int
+		if err := rows.Scan(&mid, &kind, &url, &fx, &fy); err != nil {
 			return m, err
 		}
 		u := url
@@ -439,7 +441,9 @@ func (s *Store) loadMedia(ctx context.Context, id string) (RenderMedia, error) {
 		case "music":
 			m.MusicURL = &u
 		case "photo":
-			m.Photos = append(m.Photos, map[string]string{"id": mid, "url": url})
+			m.Photos = append(m.Photos, map[string]string{
+				"id": mid, "url": url, "pos": fmt.Sprintf("%d%% %d%%", fx, fy), // CSS background-position
+			})
 		}
 	}
 	return m, rows.Err()

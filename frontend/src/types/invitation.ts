@@ -14,7 +14,7 @@ export interface InvitationMedia {
   bride_url: string | null;
   background_url: string | null;
   music_url: string | null;
-  photos: { id: string; url: string }[];
+  photos: { id: string; url: string; pos?: string }[];
 }
 
 export interface InvitationData {

@@ -1,0 +1,1 @@
+ALTER TABLE tbl_media DROP COLUMN IF EXISTS focus_x, DROP COLUMN IF EXISTS focus_y;

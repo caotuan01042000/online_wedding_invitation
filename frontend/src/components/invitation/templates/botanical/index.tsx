@@ -308,14 +308,15 @@ export default function BotanicalTemplate({ data, preview }: TemplateProps) {
   const calUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Đám cưới ${W.groom.short} & ${W.bride.short}`)}&dates=${fmt(d)}/${fmt(new Date(d.getTime() + 5 * 3600e3))}&location=${encodeURIComponent(place)}`;
   const mapUrl = W.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
   const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
-
+  const POS = data.media.photos.map((p) => p.pos ?? "50% 30%");
+  
   const slide = (i: number): React.CSSProperties => {
     let o = i - a;
     if (o > N / 2) o -= N;
     if (o < -N / 2) o += N;
     const ab = Math.abs(o);
     return {
-      background: PHOTOS[i] ? `url(${PHOTOS[i]}) center/cover` : `linear-gradient(${150 + i * 25}deg,#CFE0D2,#7C9A86)`,
+      background: PHOTOS[i] ? `url(${PHOTOS[i]}) ${POS[i]}/cover` : `linear-gradient(${150 + i * 25}deg,#CFE0D2,#7C9A86)`,
       transform: `translateX(${o * 62}%) translateZ(${-ab * 110}px) rotateY(${-o * 30}deg)`,
       opacity: ab > 2 ? 0 : 1 - ab * 0.25,
       zIndex: 10 - ab,

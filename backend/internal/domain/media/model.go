@@ -59,6 +59,8 @@ type Media struct {
 	MimeType     string    `json:"mime_type"`
 	SizeBytes    int64     `json:"size_bytes"`
 	SortOrder    int       `json:"sort_order"`
+	FocusX int `json:"focus_x"`
+	FocusY int `json:"focus_y"`
 	CreatedAt    time.Time `json:"created_at"`
 }
 

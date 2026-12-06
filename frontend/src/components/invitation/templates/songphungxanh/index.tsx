@@ -175,7 +175,7 @@ const CSS = `
 .gal button{position:relative;aspect-ratio:1;border:1px solid rgba(0,0,0,.07);border-radius:8px;padding:0;cursor:pointer;overflow:hidden;background-size:cover;background-position:center}
 .gal .more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:600}
 .lb{position:fixed;inset:0;z-index:80;background:rgba(12,34,22,.92);display:flex;align-items:center;justify-content:center;gap:10px;padding:14px}
-.lb .big{width:min(360px,72vw);aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center}
+.lb .big{width:min(360px,72vw);aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center, backgroundPosition: POS[lb]}
 .lb button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
 .lb .x{position:absolute;top:10px;right:16px}
 
@@ -339,8 +339,10 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
   // Album: tối đa 4 ô, ô cuối hiện "+N" nếu còn ảnh. Chưa có ảnh thì dùng 4 ô màu giữ chỗ.
   const shown = PHOTOS.length ? PHOTOS.slice(0, 4) : [];
   const extra = PHOTOS.length - 4;
+  const POS = data.media.photos.map((p) => p.pos ?? "50% 30%");
+
   const tileBg = (i: number): React.CSSProperties =>
-    PHOTOS[i] ? { backgroundImage: `url(${PHOTOS[i]})` } : { background: `linear-gradient(${150 + i * 30}deg,${th.mint},${th.ink})` };
+    PHOTOS[i] ? { backgroundImage: `url(${PHOTOS[i]})`, backgroundPosition: POS[i], backgroundSize: "cover", backgroundRepeat: "no-repeat" } : { background: `linear-gradient(${150 + i * 30}deg,${th.mint},${th.ink})` };
   const N = PHOTOS.length;
 
   const DateRow = () => (
