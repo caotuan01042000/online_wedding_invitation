@@ -6,6 +6,7 @@ import { Playfair_Display, Lora, EB_Garamond, Pattaya } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toSongPhungXanhW } from "./adapter";
 import { useScrollReveal } from "../../shared/useScrollReveal";
+import { useWishes } from "../../shared/useWishes";
 
 const display = Playfair_Display({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--f-display" });
 const serif = Lora({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-serif" });
@@ -49,7 +50,7 @@ const T = {
   receptionInfo: "Thông tin tiệc cưới", receptionAt: "Tiệc cưới sẽ diễn ra vào lúc:",
   guestReception: "Đón khách", reception: "Khai tiệc", countdown: "Cùng đếm ngược",
   addCal: "Thêm vào lịch", 
-//   rsvp: "Xác nhận tham dự", 
+  rsvp: "Xác nhận tham dự", 
   venue: "Địa điểm tổ chức tiệc", directions: "Chỉ đường",
   dress: "Dress code", schedule: "Lịch trình ngày cưới", guestbook: "Sổ lưu bút", gifts: "Hộp quà mừng",
   tap: "Nhấn để mở", closing: "Sự hiện diện của quý khách là món quà quý giá nhất của chúng tôi!",
@@ -297,7 +298,7 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
   const [sug, setSug] = useState(0);
-  const [wishes, setWishes] = useState(data.wishes.map((w) => ({ name: w.guest_name, text: w.message, at: w.created_at })));
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
   const y = num(d, { year: "numeric" }), m = num(d, { month: "numeric" }), day = num(d, { day: "numeric" });
@@ -350,12 +351,9 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
     </>
   );
 
-  const sendWish = () => {
+  const sendWish = async () => {
     if (!wish.name.trim() || !wish.text.trim()) return;
-    // TODO: gọi POST /api/public/invitations/{slug}/wishes khi có API (bỏ qua nếu preview)
-    void preview;
-    setWishes([{ name: wish.name.trim(), text: wish.text.trim(), at: new Date().toISOString() }, ...wishes]);
-    setWish({ name: "", text: "" });
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;

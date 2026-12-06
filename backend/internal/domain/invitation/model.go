@@ -99,7 +99,7 @@ type Render struct {
 	Schedule []ScheduleItem `json:"schedule"`
 	Gifts    []RenderGift   `json:"gifts"`
 	Media    RenderMedia    `json:"media"`
-	Wishes   []map[string]any `json:"wishes"`
+	Wishes   []RenderWish   `json:"wishes"`
 }
 
 type RenderTemplate struct {
@@ -128,4 +128,11 @@ type RenderMedia struct {
 	BackgroundURL *string             `json:"background_url"`
 	MusicURL      *string             `json:"music_url"`
 	Photos        []map[string]string `json:"photos"`
+}
+
+type RenderWish struct {
+	ID        string    `json:"id"`
+	GuestName string    `json:"guest_name"`
+	Message   string    `json:"message"`
+	CreatedAt time.Time `json:"created_at"`
 }

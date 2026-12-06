@@ -12,10 +12,11 @@ import (
 
 	"online-wedding-invitation/internal/config"
 	"online-wedding-invitation/internal/db"
-	"online-wedding-invitation/internal/domain/user"
-	"online-wedding-invitation/internal/router"
-	"online-wedding-invitation/internal/domain/template"
 	"online-wedding-invitation/internal/domain/invitation"
+	"online-wedding-invitation/internal/domain/template"
+	"online-wedding-invitation/internal/domain/user"
+	"online-wedding-invitation/internal/domain/wish"
+	"online-wedding-invitation/internal/router"
 
 	"online-wedding-invitation/internal/domain/media"
 	"online-wedding-invitation/internal/storage"
@@ -45,6 +46,8 @@ func run(cfg *config.Config) error {
 	templates := template.New(pool)
 	invitations := invitation.New(pool)
 	medias := media.New(pool)
+	wishes := wish.New(pool)
+
 
 	// Stays a nil interface when R2 is not configured.
 	var files storage.Storage
@@ -60,7 +63,7 @@ func run(cfg *config.Config) error {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           router.New(cfg, users, templates, invitations, medias, files),
+		Handler: router.New(cfg, users, templates, invitations, medias, wishes, files),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

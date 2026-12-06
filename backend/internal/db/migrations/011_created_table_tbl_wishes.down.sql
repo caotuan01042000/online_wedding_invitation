@@ -4,5 +4,5 @@
 BEGIN;
 
 DROP TABLE IF EXISTS tbl_wishes;
-
+DROP INDEX IF EXISTS idx_wishes_invitation_visible_created;
 COMMIT;

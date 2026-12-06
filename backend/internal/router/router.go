@@ -2,20 +2,23 @@ package router
 
 import (
 	"net/http"
+	"time"
 
 	"online-wedding-invitation/internal/auth"
 	"online-wedding-invitation/internal/config"
+	"online-wedding-invitation/internal/domain/invitation"
 	"online-wedding-invitation/internal/domain/template"
 	"online-wedding-invitation/internal/domain/user"
+	"online-wedding-invitation/internal/domain/wish"
 	"online-wedding-invitation/internal/handler"
-	"online-wedding-invitation/internal/domain/invitation"
 
 	"online-wedding-invitation/internal/domain/media"
 	"online-wedding-invitation/internal/storage"
 )
 
 func New(cfg *config.Config, users *user.Store, templates *template.Store, invitations *invitation.Store,
-	medias *media.Store, files storage.Storage) http.Handler {	secret := []byte(cfg.JWTSecret)
+	medias *media.Store, wishes *wish.Store, files storage.Storage) http.Handler {	
+		secret := []byte(cfg.JWTSecret)
 	mux := http.NewServeMux()
 
 	authH := &handler.Auth{Store: users, Secret: secret, Secure: cfg.CookieSecure, TTL: cfg.TokenTTL}
@@ -25,7 +28,7 @@ func New(cfg *config.Config, users *user.Store, templates *template.Store, invit
 	registerSystemRoutes(mux)
 	registerAuthRoutes(mux, authH, secret)
 	registerAdminRoutes(mux, secret, users, adminH)
-	registerPublicRoutes(mux, &handler.Public{Invitations: invitations})
+	registerPublicRoutes(mux, &handler.Public{Invitations: invitations, Wishes: wishes}, rateLimit(10, time.Minute))
 
 	mux.Handle("GET /", http.FileServer(http.Dir("web/static")))
 

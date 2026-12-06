@@ -5,6 +5,7 @@ import { Cormorant_Garamond, Noto_Serif, Be_Vietnam_Pro } from "next/font/google
 import type { TemplateProps } from "@/types/invitation";
 import { toForestW } from "./adapter";
 import { useScrollReveal } from "../../shared/useScrollReveal";
+import { useWishes } from "../../shared/useWishes";
 
 const display = Cormorant_Garamond({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600"], variable: "--f-display" });
 const serif = Noto_Serif({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--f-serif" });
@@ -223,13 +224,14 @@ export default function ForestTemplate({ data, preview }: TemplateProps) {
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
   const [sug, setSug] = useState(0);
-  const [wishes, setWishes] = useState(data.wishes.map((w) => ({ name: w.guest_name, text: w.message, at: w.created_at })));
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
   const y = num(d, { year: "numeric" }), m = num(d, { month: "numeric" }), day = num(d, { day: "numeric" });
   const weekday = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, weekday: "long" }).format(d);
   const dd = String(day).padStart(2, "0");
   const monthLabel = `Tháng ${String(m).padStart(2, "0")}`;
+
 
   useEffect(() => {
     const tick = () => setLeft(Math.max(0, d.getTime() - Date.now()));
@@ -269,6 +271,7 @@ export default function ForestTemplate({ data, preview }: TemplateProps) {
   const mapUrl = W.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
   const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
 
+
   const slide = (i: number): React.CSSProperties => {
     let o = i - a;
     if (o > N / 2) o -= N;
@@ -287,13 +290,12 @@ export default function ForestTemplate({ data, preview }: TemplateProps) {
     <div className="dr"><span>{weekday}</span><i /><b>{dd}</b><i /><span>{monthLabel}</span></div>
   );
 
-  const sendWish = () => {
+  const sendWish = async () => {
     if (!wish.name.trim() || !wish.text.trim()) return;
-    // TODO: gọi POST /api/public/invitations/{slug}/wishes khi có API (bỏ qua nếu preview)
-    void preview;
-    setWishes([{ name: wish.name.trim(), text: wish.text.trim(), at: new Date().toISOString() }, ...wishes]);
-    setWish({ name: "", text: "" });
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
+
+
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;
     // TODO: gọi POST /api/public/invitations/{slug}/rsvp khi có API (bỏ qua nếu preview)
@@ -447,7 +449,8 @@ export default function ForestTemplate({ data, preview }: TemplateProps) {
                 <textarea rows={5} placeholder="Nhập lời chúc của bạn*" value={wish.text} onChange={(e) => setWish({ ...wish, text: e.target.value })} maxLength={1000} />
                 <div className="rw">
                   <button className="wand" onClick={suggest} aria-label="Gợi ý lời chúc" title="Gợi ý lời chúc">🪄</button>
-                  <button className="btn pill" onClick={sendWish}>GỬI LỜI CHÚC</button>
+                  <button className="btn pill" onClick={sendWish} disabled={sending}>GỬI LỜI CHÚC</button>
+                    {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
                 </div>
               </div>
               <div className="wl2">

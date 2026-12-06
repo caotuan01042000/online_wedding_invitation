@@ -22,5 +22,7 @@ CREATE INDEX IF NOT EXISTS idx_wishes_invitation
 
 CREATE INDEX IF NOT EXISTS idx_wishes_invitation_status_created
   ON tbl_wishes (invitation_id, created_at DESC);
-
+  
+CREATE INDEX IF NOT EXISTS idx_wishes_invitation_visible_created
+  ON tbl_wishes (invitation_id, created_at DESC) WHERE is_visible;
 COMMIT;

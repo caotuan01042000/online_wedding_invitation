@@ -3,31 +3,26 @@ package handler
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
+	"strings"
+	"unicode/utf8"
 
 	"online-wedding-invitation/internal/domain/invitation"
 	"online-wedding-invitation/internal/domain/wish"
 )
-
-
-type createWishReq struct {
-	InvitationCode string         `json:"code"`          // required, 2-50 chars [a-z0-9_-], must match a key in the FE registry, immutable
-	GuestName      string         `json:"guest_name"`    // required, max 150 chars
-	Content        string         `json:"content"`       // required, max 500 chars
-}
 
 type PublicInvitationStore interface {
 	RenderPublished(ctx context.Context, slug string) (*invitation.Render, error)
 }
 
 type PublicWishStore interface {
-	Create(ctx context.Context, n wish.NewWish) (*wish.Wish, error)
+	Create(ctx context.Context, slug, guestName, message string) (*wish.Wish, error)
 }
 
 type Public struct {
 	Invitations PublicInvitationStore
+	Wishes      PublicWishStore
 }
 
 // Render returns the data a template needs, for guests (no login).
@@ -48,35 +43,53 @@ func (h *Public) Render(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func( h *Public) SendWishs(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("ádasddd")
+type createWishReq struct {
+	GuestName string `json:"guest_name"` // optional, max 150 ký tự, trống thì lưu "Khách mời"
+	Message   string `json:"message"`    // bắt buộc, 1-1000 ký tự
+}
 
+// SubmitWish lưu lời chúc của khách.
+//
+//	POST /api/public/invitations/{slug}/wishes
+//	Body  : {"guest_name":"Gia đình cô Lan","message":"Chúc hai cháu..."}  (tối đa 4KB)
+//	201   : {"id","guest_name","message","created_at"}
+//	400   : body không hợp lệ / có field lạ
+//	404   : thiệp không tồn tại hoặc chưa xuất bản
+//	422   : {"error": "...", "fields": {"message": "..."}}
+//	429   : gửi quá nhiều (middleware rateLimit)
+func (h *Public) SubmitWish(w http.ResponseWriter, r *http.Request) {
 	var req createWishReq
-	if err := decodeJSON(w, r, &req, 16<<10); err != nil {
+	if err := decodeJSON(w, r, &req, 4<<10); err != nil {
 		writeError(w, http.StatusBadRequest, "dữ liệu gửi lên không hợp lệ")
 		return
 	}
-	
-	t, err := h.Wishs.Create(r.Context(), wish.NewWish{
-		InvitationID: req.InvitationCode,
-		GuestName:    &req.GuestName,
-		Content:        &req.Content,
-	})
-	if err != nil {
-		h.failWish(w, err, "create wish")
+	req.GuestName = strings.TrimSpace(req.GuestName)
+	req.Message = strings.TrimSpace(req.Message)
+
+	fields := map[string]string{}
+	if utf8.RuneCountInString(req.GuestName) > 150 {
+		fields["guest_name"] = "tối đa 150 ký tự"
+	}
+	if n := utf8.RuneCountInString(req.Message); n == 0 || n > 1000 {
+		fields["message"] = "bắt buộc, tối đa 1000 ký tự"
+	}
+	if len(fields) > 0 {
+		writeFields(w, fields)
 		return
 	}
-	writeJSON(w, http.StatusCreated, t)
-}
+	if req.GuestName == "" {
+		req.GuestName = "Khách mời"
+	}
 
-func (h *Admin) failWish(w http.ResponseWriter, err error, op string) {
+	slug := strings.ToLower(strings.TrimSpace(r.PathValue("slug")))
+	out, err := h.Wishes.Create(r.Context(), slug, req.GuestName, req.Message)
 	switch {
-	case errors.Is(err, wish.ErrNotFound):
-		writeError(w, http.StatusNotFound, err.Error())
-	case errors.Is(err, wish.ErrCodeTaken), errors.Is(err, wish.ErrInUse):
-		writeError(w, http.StatusConflict, err.Error())
-	default:
-		log.Printf("%s: %v", op, err)
+	case errors.Is(err, wish.ErrInvitationNotFound):
+		writeError(w, http.StatusNotFound, "không tìm thấy thiệp")
+	case err != nil:
+		log.Printf("submit wish: %v", err)
 		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
+	default:
+		writeJSON(w, http.StatusCreated, out)
 	}
 }
