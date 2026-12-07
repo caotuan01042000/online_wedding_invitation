@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Noto_Serif, Great_Vibes, Playfair_Display } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toDragonW } from "./adapter";
+import { useWishes } from "../../shared/useWishes";
 
 const serif = Noto_Serif({ subsets: ["vietnamese", "latin"], weight: ["400", "600"], variable: "--f-serif" });
 const script = Great_Vibes({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--f-script" });
@@ -128,7 +129,7 @@ const css = (t: (typeof THEMES)[keyof typeof THEMES]) => `
 @media (prefers-reduced-motion:reduce){.cover,.cf .s,.dots button{transition:none}}
 `;
 
-export default function DragonTemplate({ data }: TemplateProps) {
+export default function DragonTemplate({ data, preview }: TemplateProps) {
   const W = useMemo(() => toDragonW(data), [data]);
   const PHOTOS = data.media.photos.map((p) => p.url);
   const HERO_IMG = data.media.hero_url ?? "";
@@ -147,10 +148,7 @@ export default function DragonTemplate({ data }: TemplateProps) {
   const [rsvp, setRsvp] = useState({ name: "", attend: "yes", guests: "1" });
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
-  const [wishes, setWishes] = useState([
-    { name: "Gia đình cô Lan", text: "Chúc hai cháu trăm năm hạnh phúc!" },
-    { name: "Bạn thân cô dâu", text: "Chúc hai bạn luôn yêu thương nhau như ngày đầu!" },
-  ]);
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
   const N = PHOTOS.length || 7;
@@ -213,12 +211,9 @@ export default function DragonTemplate({ data }: TemplateProps) {
     </div>
   );
 
-  const sendWish = () => {
-    if (!wish.text.trim()) return;
-    // TODO: gọi API backend để lưu lời chúc
-    setWishes([{ name: wish.name.trim() || "Khách mời", text: wish.text }, ...wishes]);
-    setWish({ name: "", text: "" });
-    setModal(null);
+  const sendWish = async () => {
+    if (!wish.name.trim() || !wish.text.trim()) return;
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;
@@ -341,7 +336,8 @@ export default function DragonTemplate({ data }: TemplateProps) {
         {/* LƯU BÚT */}
         <section className="sec">
           <h2 className="h up">Sổ lưu bút</h2>
-          <button className="btn" onClick={() => setModal("wish")}>🪄 Gửi lời chúc</button>
+          <button className="btn pill" onClick={sendWish} disabled={sending}>🪄 Gửi lời chúc</button>
+            {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
           <div style={{ marginTop: 18 }}>{wishes.map((x, i) => <div className="wish" key={i}><b>{x.name}</b><p>{x.text}</p></div>)}</div>
         </section>
 
