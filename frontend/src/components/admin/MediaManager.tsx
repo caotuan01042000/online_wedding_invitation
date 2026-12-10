@@ -27,16 +27,19 @@ const GROUPS = [
   { kind: "background", title: "Ảnh nền", multi: false, accept: IMG, mb: 5, hint: "Dành cho mẫu có nền họa tiết.", used: "Chưa mẫu nào dùng" },
   { kind: "qr", title: "Ảnh QR nhận mừng", multi: true, max: 6, accept: IMG, mb: 5, hint: "Tải lên rồi chọn ảnh ở mục Quà mừng của form phía trên.", used: "Hộp quà mừng" },
   { kind: "music", title: "Nhạc nền (mp3)", multi: false, accept: "audio/mpeg", mb: 10, hint: "Tối đa 10 MB.", used: "Rồng phượng" },
+  { kind: "preview", title: "Ảnh xem trước mẫu (ảnh chụp dài)", multi: false, accept: IMG, mb: 10, hint: "Ảnh chụp dài toàn trang thiệp. Hiện ở danh sách mẫu và tự cuộn xuống khi rê chuột.", used: "Danh sách mẫu thiệp" },
 ] as const;
 
 const msg = (e: unknown) => (e instanceof ApiError && e.fields?.file ? e.fields.file : e instanceof Error ? e.message : "Có lỗi xảy ra");
 
-export default function MediaManager({ invitationId, items, onChange }: { invitationId: string; items: MediaItem[]; onChange: () => void }) {
+export default function MediaManager({ invitationId, items, onChange, forDemo = false }: {
+  invitationId: string; items: MediaItem[]; onChange: () => void; forDemo?: boolean;
+}) {
   return (
     <div className="card sec">
       <h3>Ảnh và nhạc</h3>
       <p>Tải lên là lưu ngay, không cần bấm Lưu thiệp. Mỗi mẫu thiệp chỉ dùng những loại ảnh phù hợp với phong cách của nó.</p>
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => g.kind !== "preview" || forDemo).map((g) => (
         <Group key={g.kind} g={g} invitationId={invitationId} items={items.filter((m) => m.kind === g.kind).sort((a, b) => a.sort_order - b.sort_order)} onChange={onChange} />
       ))}
     </div>
@@ -109,7 +112,7 @@ function Group({ g, invitationId, items, onChange }: { g: (typeof GROUPS)[number
         {items.map((m, i) => (
           <div className="mm-item" key={m.id}>
             {g.kind === "music" ? <audio controls src={m.url} /> : <img src={m.url} alt={g.title} loading="lazy" style={{ objectPosition: `${m.focus_x ?? 50}% ${m.focus_y ?? 30}%` }} />}
-            {g.kind !== "music" && g.kind !== "qr" && (
+            {g.kind !== "music" && g.kind !== "qr" && g.kind !== "preview" && (
               <button type="button" className="b g s" onClick={() => setEditing(m)}>Vị trí</button>
             )}
             <div className="acts">

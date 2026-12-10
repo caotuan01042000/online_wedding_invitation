@@ -885,3 +885,30 @@
   .hm .tm-art{max-width:240px;margin:0 auto}
   .hm .tm-feat{grid-template-columns:1fr}
 }
+
+/* Ảnh xem trước dài: rê chuột thì cuộn xuống, bỏ chuột thì cuộn ngược lên */
+.hm .template-img {
+  object-position: 50% 0%;
+  transition: object-position 1.2s ease;            /* lúc bỏ hover: cuộn lên nhanh */
+}
+.hm .template-card:hover .template-img,
+.hm .template-card:focus-visible .template-img,
+.hm .tm-art:hover .template-img {
+  object-position: 50% 100%;
+  transition: object-position 10s linear;           /* lúc hover: cuộn xuống chậm, chỉnh số giây theo độ dài ảnh */
+}
+
+/* Điện thoại không có hover: ảnh trong modal tự cuộn qua lại */
+@media (hover: none) {
+  .hm .tm-art .template-img { animation: tm-scroll 14s ease-in-out infinite alternate; }
+}
+@keyframes tm-scroll {
+  from { object-position: 50% 0%; }
+  to   { object-position: 50% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm .template-img,
+  .hm .template-card:hover .template-img,
+  .hm .tm-art:hover .template-img { transition: none; animation: none; }
+}

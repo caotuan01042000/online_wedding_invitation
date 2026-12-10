@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import Modal from "@/components/admin/Modal";
 import Field from "@/components/admin/Field";
+import Link from "next/link";
 
 interface T {
   id: string;
@@ -13,6 +14,7 @@ interface T {
   thumbnail_url: string | null;
   config: Record<string, unknown>;
   is_active: boolean;
+  demo_invitation_id: string | null;
 }
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Có lỗi xảy ra");
@@ -54,10 +56,12 @@ export default function TemplatesPage() {
         {items?.map((t) => (
           <div className="card" key={t.id}>
             <h3>{t.name}</h3>
-            <p>Mã: <code>{t.code}</code> · <span className={`tag ${t.is_active ? "" : "off"}`}>{t.is_active ? "Đang bật" : "Đã tắt"}</span></p>
+            <p>Mã: <code>{t.code}</code> · <span className={`tag ${t.is_active ? "" : "off"}`}>{t.is_active ? "Đang bật" : "Đã tắt"}</span>
+             {" "}<span className={`tag ${t.demo_invitation_id ? "" : "off"}`}>{t.demo_invitation_id ? "Có demo" : "Chưa có demo"}</span></p>
             <p>{t.description || "Chưa có mô tả"}</p>
             <div className="acts">
               <button className="b g s" onClick={() => setModal(t)}>Sửa</button>
+              <Link className="b g s" href={`/admin/templates/${t.id}/demo`}>Demo</Link>
               <button className="b g s" onClick={() => toggle(t)}>{t.is_active ? "Tắt" : "Bật"}</button>
               <button className="b d s" onClick={() => remove(t)}>Xóa</button>
             </div>

@@ -213,3 +213,36 @@ func (h *Admin) failTemplate(w http.ResponseWriter, err error, op string) {
 		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 	}
 }
+
+// SetTemplateDemo links an invitation as the demo of a template.
+//
+//	PUT /api/admin/templates/{id}/demo
+//	Cookie: token (admin)
+//	Body  : {"invitation_id": "<uuid>"}  (max 1KB). The invitation must use this template.
+//	204   : success, no body
+//	404   : template or invitation not found
+//	422   : {"error": "...", "fields": {"invitation_id": "..."}}
+func (h *Admin) SetTemplateDemo(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	var req struct {
+		InvitationID string `json:"invitation_id"`
+	}
+	if err := decodeJSON(w, r, &req, 1<<10); err != nil {
+		writeError(w, http.StatusBadRequest, "dữ liệu gửi lên không hợp lệ")
+		return
+	}
+	inv, err := h.Invitations.GetByID(r.Context(), strings.TrimSpace(req.InvitationID))
+	if err != nil {
+		h.failInvitation(w, err, "set template demo: get invitation")
+		return
+	}
+	if !strings.EqualFold(inv.TemplateID, id) {
+		writeFields(w, map[string]string{"invitation_id": "thiệp này không dùng mẫu đang chọn"})
+		return
+	}
+	if err := h.Templates.SetDemo(r.Context(), id, inv.ID); err != nil {
+		h.failTemplate(w, err, "set template demo")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

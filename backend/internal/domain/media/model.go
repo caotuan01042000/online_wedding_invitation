@@ -14,6 +14,7 @@ const (
 	KindBackground = "background"
 	KindQR         = "qr"
 	KindMusic      = "music"
+	KindPreview    = "preview" 
 )
 
 var (
@@ -49,6 +50,8 @@ var Kinds = map[string]Spec{
 	KindBackground: {Label: "Ảnh nền", MaxBytes: imageMax, Mimes: imageMimes},
 	KindQR:         {Label: "Ảnh QR nhận mừng", Multi: true, Max: 6, MaxBytes: imageMax, Mimes: imageMimes},
 	KindMusic:      {Label: "Nhạc nền", MaxBytes: audioMax, Mimes: audioMimes},
+	KindPreview:    {Label: "Ảnh xem trước mẫu", MaxBytes: 10 << 20, Mimes: imageMimes},
+
 }
 
 type Media struct {
