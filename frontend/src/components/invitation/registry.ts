@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { TemplateProps } from "@/types/invitation";
+import { framed } from "./shared/InvitationFrame";
 import RoseTemplate from "./templates/rose";
 import DragonTemplate from "./templates/dragon";
 import EmeraldTemplate from "./templates/emerald";
@@ -12,7 +13,7 @@ import GlassGardenTemplate from "./templates/glassgarden";
 import JadeSilkTemplate from "./templates/jadesilk";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
-export const registry: Record<string, ComponentType<TemplateProps>> = {
+const templates: Record<string, ComponentType<TemplateProps>> = {
   rose: RoseTemplate,
   dragon: DragonTemplate,
   emerald: EmeraldTemplate,
@@ -24,3 +25,8 @@ export const registry: Record<string, ComponentType<TemplateProps>> = {
   glassgarden: GlassGardenTemplate,
   jadesilk: JadeSilkTemplate,
 };
+
+// Every template is wrapped in the shared responsive frame (shared/frame.css).
+export const registry: Record<string, ComponentType<TemplateProps>> = Object.fromEntries(
+  Object.entries(templates).map(([code, T]) => [code, framed(T, code)]),
+);

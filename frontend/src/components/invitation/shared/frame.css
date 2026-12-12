@@ -1,0 +1,211 @@
+/* =====================================================================
+   KHUNG CHUNG CHO MỌI MẪU THIỆP
+   Được import trong shared/InvitationFrame.tsx. registry.ts tự bọc mọi
+   template bằng <div class="ivf" data-tpl="..."> nên /i/[slug], /preview/[id]
+   và /demo/[code] đều nhận file này, không phải sửa từng template.
+
+   Quy ước độ ưu tiên (specificity):
+   - :where(.ivf) ...  = GIÁ TRỊ MẶC ĐỊNH. Mẫu nào tự khai báo thì mẫu thắng.
+   - .ivf ...          = SỬA LỖI BẮT BUỘC (safe area, iOS zoom, modal tràn...).
+     Thắng CSS của template vì template chỉ dùng 1 class (.cover, .modal...).
+   ===================================================================== */
+
+/* ---------- 1. Token dùng chung ---------- */
+.ivf {
+  --col-w: 600px; /* bề rộng cột, đặt theo từng mẫu trong InvitationFrame (COL_W) */
+
+  /* 1 "đơn vị thiết kế": thiết kế gốc cho điện thoại rộng 390px.
+     Cột rộng hơn thì phóng theo, tối đa 1.5px để desktop không quá to.
+     cqi tính theo cột .col (container "inv"), ngoài cột thì tính theo màn hình. */
+  --iv-u: min(calc(100cqi / 390), 1.5px);
+
+  /* Cỡ chữ: có mức sàn px để điện thoại nhỏ vẫn đọc được */
+  --iv-fs-xs: max(11px, calc(var(--iv-u) * 11));
+  --iv-fs-sm: max(13px, calc(var(--iv-u) * 13));
+  --iv-fs-md: max(15px, calc(var(--iv-u) * 15));
+  --iv-fs-lg: max(17px, calc(var(--iv-u) * 18));
+  --iv-fs-xl: max(21px, calc(var(--iv-u) * 24));
+  --iv-fs-2xl: max(27px, calc(var(--iv-u) * 34));
+  --iv-fs-3xl: max(34px, calc(var(--iv-u) * 48));
+  --iv-fs-hero: max(42px, calc(var(--iv-u) * 64));
+
+  /* Khoảng cách */
+  --iv-sp-1: calc(var(--iv-u) * 4);
+  --iv-sp-2: calc(var(--iv-u) * 8);
+  --iv-sp-3: calc(var(--iv-u) * 12);
+  --iv-sp-4: calc(var(--iv-u) * 16);
+  --iv-sp-5: calc(var(--iv-u) * 24);
+  --iv-sp-6: calc(var(--iv-u) * 32);
+  --iv-sp-7: calc(var(--iv-u) * 48);
+  --iv-sp-8: calc(var(--iv-u) * 64);
+  --iv-gutter: max(16px, calc(var(--iv-u) * 24)); /* lề trái phải của mục */
+  --iv-sec-y: max(40px, calc(var(--iv-u) * 56)); /* lề trên dưới của mục */
+
+  /* Vùng an toàn (tai thỏ, thanh home). Cần viewportFit: "cover" trong layout. */
+  --iv-safe-t: env(safe-area-inset-top, 0px);
+  --iv-safe-r: env(safe-area-inset-right, 0px);
+  --iv-safe-b: env(safe-area-inset-bottom, 0px);
+  --iv-safe-l: env(safe-area-inset-left, 0px);
+
+  /* Chiều cao màn hình thật trên điện thoại (thanh địa chỉ co giãn) */
+  --iv-vh: 100vh;
+
+  /* Lớp chồng: cùng số với các mẫu hiện có */
+  --iv-z-cover: 50;
+  --iv-z-music: 60;
+  --iv-z-modal: 70;
+  --iv-z-lightbox: 80;
+
+  --iv-tap: 44px; /* vùng chạm tối thiểu */
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip; /* chặn cuộn ngang do họa tiết thò ra, không làm hỏng position: sticky */
+}
+@supports (height: 100dvh) {
+  .ivf { --iv-vh: 100dvh; }
+}
+
+/* ---------- 2. Cột nội dung ---------- */
+/* Bề rộng cột chỉ chỉnh ở MỘT chỗ: COL_W trong InvitationFrame.tsx */
+.ivf .col {
+  max-width: var(--col-w);
+  margin-inline: auto;
+}
+:where(.ivf) .col {
+  container-type: inline-size; /* mẫu đã tự khai báo thì giữ nguyên */
+  overflow-wrap: break-word; /* tên dài, địa chỉ dài không làm tràn cột */
+}
+.ivf .col { container-name: inv; }
+
+/* Ảnh, video, iframe không tràn cột. Ảnh trang trí tự đặt max-width:none vẫn thắng. */
+:where(.ivf) :where(img, video, iframe) { max-width: 100%; }
+
+/* Bỏ trễ 300ms khi chạm và chống phóng to khi chạm đúp vào nút */
+:where(.ivf) :where(button, a, label, summary, [role="button"]) { touch-action: manipulation; }
+
+/* ---------- 3. Màn hình bìa ---------- */
+/* Bìa cao hơn màn hình (điện thoại xoay ngang, màn thấp) thì cuộn được thay vì bị cắt */
+.ivf :is(.cover, .cv) {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-top: max(16px, var(--iv-safe-t));
+  padding-bottom: max(16px, var(--iv-safe-b));
+}
+@supports (align-items: safe center) {
+  /* "safe" = nội dung dài thì bám mép trên, không bị đẩy ra ngoài màn hình */
+  .ivf :is(.cover, .cv) { align-items: safe center; justify-content: safe center; }
+}
+
+/* ---------- 4. Modal, lightbox ---------- */
+.ivf :is(.modal, .mo, .lb) {
+  padding:
+    max(16px, var(--iv-safe-t)) max(16px, var(--iv-safe-r))
+    max(16px, var(--iv-safe-b)) max(16px, var(--iv-safe-l));
+  overscroll-behavior: contain;
+}
+/* Hộp form (RSVP, lời chúc, quà mừng) luôn vừa màn hình, dài thì cuộn bên trong */
+.ivf :is(.modal, .mo) > :is(.box, .card, .dlg) {
+  max-height: calc(var(--iv-vh) - 32px - var(--iv-safe-t) - var(--iv-safe-b));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ivf .lb .x { top: max(10px, var(--iv-safe-t)); right: max(12px, var(--iv-safe-r)); }
+
+/* ---------- 5. Nút nhạc nổi ---------- */
+/* margin đẩy nút lên trên thanh home mà vẫn giữ bottom/right riêng của từng mẫu */
+.ivf .mus {
+  margin-bottom: var(--iv-safe-b);
+  margin-right: var(--iv-safe-r);
+  min-width: var(--iv-tap);
+  min-height: var(--iv-tap);
+}
+
+/* ---------- 6. Ô nhập trên điện thoại ---------- */
+/* iOS tự phóng to trang khi ô nhập có chữ < 16px. Lặp .ivf để thắng ".fc input". */
+@media (pointer: coarse) {
+  .ivf.ivf :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* ---------- 7. Giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ivf *, .ivf *::before, .ivf *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   8. LỚP TIỆN ÍCH CHO MẪU MỚI (tiền tố iv-, không đụng mẫu cũ)
+   Mẫu mới chỉ cần: <main className="col"> ... dùng token ở trên.
+   Breakpoint theo chiều rộng CỘT, không theo màn hình:
+     @container inv (min-width: 600px) { ... }   cột rộng (máy tính bảng, desktop)
+     @container inv (max-width: 359px) { ... }   điện thoại rất hẹp
+   ===================================================================== */
+:where(.ivf) .iv-sec {
+  position: relative;
+  padding: var(--iv-sec-y) var(--iv-gutter);
+  text-align: center;
+}
+:where(.ivf) .iv-title {
+  font-size: var(--iv-fs-xl);
+  line-height: 1.2;
+  margin: 0 0 var(--iv-sp-5);
+}
+:where(.ivf) .iv-text { font-size: var(--iv-fs-md); line-height: 1.6; }
+:where(.ivf) .iv-small { font-size: var(--iv-fs-sm); line-height: 1.5; }
+:where(.ivf) .iv-stack > * + * { margin-top: var(--iv-sp-3); }
+
+/* Hai cột (hai bên gia đình, giờ đón khách / khai tiệc). Cột quá hẹp thì xếp dọc. */
+:where(.ivf) .iv-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--iv-sp-4);
+}
+@container inv (max-width: 339px) {
+  :where(.ivf) .iv-pair { grid-template-columns: 1fr; }
+}
+
+/* Bản đồ nhúng: giữ tỉ lệ thay vì chiều cao cố định */
+:where(.ivf) .iv-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+}
+@container inv (min-width: 600px) {
+  :where(.ivf) .iv-map { aspect-ratio: 16 / 9; }
+}
+
+/* Ảnh trong khung có tỉ lệ cố định */
+:where(.ivf) .iv-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--iv-ratio, 3 / 4);
+  object-fit: cover;
+}
+
+/* Vùng chạm đủ lớn cho nút nhỏ (icon, chấm phân trang) */
+:where(.ivf) .iv-tap {
+  min-width: var(--iv-tap);
+  min-height: var(--iv-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Lớp phủ dùng chung cho mẫu mới */
+:where(.ivf) .iv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--iv-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
