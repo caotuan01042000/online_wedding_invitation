@@ -79,6 +79,12 @@ const CSS = `
 .cd-pat{position:absolute;left:0;right:0;bottom:0;height:42%;background:url(${IMG.pattern}) center bottom/130% auto repeat-x;opacity:.9;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 55%);mask-image:linear-gradient(to bottom,transparent,#000 55%)}
 .cr1{position:absolute;left:-2%;top:10%;width:30%;height:auto}
 .cr2{position:absolute;right:-4%;bottom:16%;width:24%;height:auto;transform:scaleX(-1)}
+.cr1{position:absolute;left:-2%;top:10%;width:30%;height:auto;z-index:4;pointer-events:none}
+.cr2{position:absolute;right:-4%;bottom:16%;width:24%;height:auto;z-index:4;pointer-events:none;transform:scaleX(-1)}
+.cr1,.cr2{transition:transform 1.1s cubic-bezier(.45,0,.25,1),opacity .9s ease .2s}
+.cover.opening .cr1{transform:scale(3.6);opacity:0}
+.cover.opening .cr2{transform:scaleX(-1) scale(3.6);opacity:0}
+.btn.pale:disabled{opacity:.7;cursor:default}
 .cl1{position:absolute;z-index:3;right:-16%;top:-9%;width:42%;height:auto;pointer-events:none}
 .cl2{position:absolute;z-index:3;left:-20%;bottom:-9%;width:44%;height:auto;pointer-events:none}
 .cd0 .emb,.cd0 h1,.cd0 p,.cd0 .orn,.cd0 button{position:relative;z-index:2}
@@ -100,7 +106,7 @@ const CSS = `
 .lnk{color:var(--ink);text-decoration:underline;text-underline-offset:6px;font-size:17px}
 
 /* ===== ĐẦU THIỆP: nền đỏ trơn, 囍, tên xếp lệch, tranh đôi hạc ===== */
-.hero{padding:56px 0 30px;display:flex;flex-direction:column;align-items:center;position:relative}
+.hero{padding:60px 0 150px;display:flex;flex-direction:column;align-items:center;position:relative}
 .xi{font-size:70px;line-height:1;color:var(--gold);font-weight:700;font-family:"Noto Sans TC","Noto Serif TC","SimHei","Microsoft YaHei",sans-serif}
 .xiimg{width:78px;height:auto}
 .hn{position:relative;width:100%;margin-top:54px;padding:0 6%}
@@ -117,6 +123,17 @@ const CSS = `
 .hart .cc{left:63%;top:27%;width:32%}
 .hart .cd{left:12%;top:55%;width:30%}
 .hart .pe{left:21%;top:58%;width:26%}
+
+.hart .crane img{display:block;width:100%;height:auto}
+.hart .crane{opacity:0;transform:scale(.55);transform-origin:50% 50%}
+.hero.go .crane.ca{animation:crane-grow 1.4s cubic-bezier(.2,.8,.2,1) .3s forwards,crane-fly 5s ease-in-out 1.7s infinite alternate}
+.hero.go .crane.cb{animation:crane-grow 1.4s cubic-bezier(.2,.8,.2,1) .5s forwards,crane-fly 6s ease-in-out 1.9s infinite alternate-reverse}
+@keyframes crane-grow{to{opacity:1;transform:scale(1)}}
+@keyframes crane-fly{
+  0%{transform:translate(0,0) rotate(-2deg)}
+  50%{transform:translate(6px,-9px) rotate(1.5deg)}
+  100%{transform:translate(-4px,-14px) rotate(3deg)}
+}
 
 /* ===== TẤM GIẤY KEM: viền vàng, bậc ở hai góc trên ===== */
 .pw{display:flex;justify-content:center;padding-bottom:70px}
@@ -218,8 +235,10 @@ const CSS = `
 .mus.on b{animation:eq 1s ease-in-out infinite alternate}
 .mus.on b:nth-child(2){animation-delay:-.4s}.mus.on b:nth-child(3){animation-delay:-.7s}
 @keyframes eq{from{height:5px}to{height:16px}}
-@media (prefers-reduced-motion:reduce){.cover,.cf .s,.dots button,.shi,.mus.on b{transition:none;animation:none}}
-`;
+@media (prefers-reduced-motion:reduce){
+  .cover,.cf .s,.dots button,.shi,.mus.on b,.cr1,.cr2{transition:none;animation:none}
+  .hart .crane{opacity:1;transform:none;animation:none!important}
+}`;
 
 const num = (d: Date, o: Intl.DateTimeFormatOptions) => Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...o }).format(d));
 const label = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, ...o }).format(d);
@@ -262,6 +281,8 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
   const N = PHOTOS.length || 7;
 
   const [open, setOpen] = useState(false);
+  const [opening, setOpening] = useState(false); // hạc đang to ra, bìa chưa mở
+  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [left, setLeft] = useState<number | null>(null);
   const [a, setA] = useState(0);
   const [modal, setModal] = useState<null | "rsvp" | "wish" | number>(null);
@@ -291,10 +312,18 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  useEffect(() => () => clearTimeout(openTimer.current), []);
+
   const openCard = () => {
-    setOpen(true);
+    if (opening || open) return;
+    setOpening(true);
+    // phát nhạc ngay lúc click vì trình duyệt chỉ cho phép khi có thao tác của khách
     if (MUSIC && audio.current) audio.current.play().then(() => setPlaying(true)).catch(() => {});
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    openTimer.current = setTimeout(() => setOpen(true), reduce ? 0 : 1000);
   };
+    
+
   const toggleMusic = () => {
     const el = audio.current;
     if (!el) return;
@@ -363,18 +392,18 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
       {MUSIC && <audio ref={audio} src={MUSIC} loop />}
 
       {/* BÌA */}
-      <section className={`cover ${open ? "off" : ""}`} aria-hidden={open}
+      <section className={`cover ${opening ? "opening" : ""} ${open ? "off" : ""}`} aria-hidden={open}
         style={COVER ? { background: `linear-gradient(rgba(60,0,8,.6),rgba(40,0,5,.8)),url(${COVER}) center/cover` } : undefined}>
         {SHI.map((x, i) => (
           <span key={i} className="shi" aria-hidden
             style={{ left: `${x.left}%`, top: `${x.top}%`, fontSize: x.size, opacity: x.op, ["--d" as string]: `${x.dur}s`, ["--dl" as string]: `${x.delay}s` }}>囍</span>
         ))}
-        <div className="cd0">
+         <div className="cd0">
           <div className="cd-in" aria-hidden>
             <div className="cd-pat" />
-            <Asset src={IMG.bird} className="cr1" />
-            <Asset src={IMG.bird} className="cr2" />
           </div>
+          <Asset src={IMG.bird} className="cr1" />
+          <Asset src={IMG.bird} className="cr2" />
           <Asset src={IMG.cloud1} className="cl1" />
           <Asset src={IMG.cloud2} className="cl2" />
           <div className="emb" aria-hidden><span>囍</span></div>
@@ -384,13 +413,13 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
           <div className="orn" aria-hidden><i />❦<i /></div>
           <p className="dt0">{day} tháng {mm}, {y}</p>
           <p className="inv0">{T.invites}</p>
-          <button className="btn pale" onClick={openCard}>{T.open}</button>
-        </div>
-      </section>
+          <button className="btn pale" onClick={openCard} disabled={opening}>{T.open}</button>
+          </div>
+        </section>
 
       <main className="col">
         {/* ĐẦU THIỆP */}
-        <section className="hero">
+        <section className={`hero ${open ? "go" : ""}`}>
           <Asset src={IMG.xi} className="xiimg" fallback={<span className="xi" aria-hidden>囍</span>} />
           <div className="hn">
             <span className="script bgamp" aria-hidden>&amp;</span>
@@ -404,8 +433,12 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
             <Asset src={IMG.cloud1} className="cc" />
             <Asset src={IMG.cloud2} className="cd" />
             <Asset src={IMG.peony} className="pe" />
-            <Asset src={IMG.craneA} className="ca" fallback={<Asset src={IMG.bird} className="ca" />} />
-            <Asset src={IMG.craneB} className="cb" fallback={<Asset src={IMG.bird} className="cb" style={{ transform: "scaleX(-1)" }} />} />
+            <div className="crane ca">
+              <Asset src={IMG.craneA} className="cimg" fallback={<Asset src={IMG.bird} className="cimg" />} />
+            </div>
+            <div className="crane cb">
+              <Asset src={IMG.craneB} className="cimg" fallback={<Asset src={IMG.bird} className="cimg" style={{ transform: "scaleX(-1)" }} />} />
+            </div>
           </div>
         </section>
 
@@ -579,5 +612,6 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
         </div>
       )}
     </div>
+    
   );
 }

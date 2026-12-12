@@ -36,6 +36,10 @@ const IMG = {
 };
 const hide = (e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = "none"; };
 
+// Thời gian hiệu ứng phượng ở bìa (ms). Thiệp bắt đầu mở ngay trước khi hiệu ứng kết thúc để chuyển cảnh liền mạch.
+const OPEN_MS = 1600;
+const OPEN_AT = 1450;
+
 // Mặc định theo mẫu tham khảo. Ghi đè bằng tbl_templates.config.theme hoặc settings của từng thiệp.
 const DEFAULTS = {
   page: "#F3EBE2", ink: "#19472D", paper: "#FFF0E7", mid: "#122F1E", deep: "#0C2216",
@@ -49,8 +53,8 @@ const T = {
   announce: ["Trân trọng báo tin", "lễ thành hôn của con chúng tôi"], at: "Vào lúc",
   receptionInfo: "Thông tin tiệc cưới", receptionAt: "Tiệc cưới sẽ diễn ra vào lúc:",
   guestReception: "Đón khách", reception: "Khai tiệc", countdown: "Cùng đếm ngược",
-  addCal: "Thêm vào lịch", 
-  rsvp: "Xác nhận tham dự", 
+  addCal: "Thêm vào lịch",
+  rsvp: "Xác nhận tham dự",
   venue: "Địa điểm tổ chức tiệc", directions: "Chỉ đường",
   dress: "Dress code", schedule: "Lịch trình ngày cưới", guestbook: "Sổ lưu bút", gifts: "Hộp quà mừng",
   tap: "Nhấn để mở", closing: "Sự hiện diện của quý khách là món quà quý giá nhất của chúng tôi!",
@@ -127,6 +131,28 @@ const CSS = `
 .open:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-120%);animation:shine 3s ease-in-out infinite}
 @keyframes shine{60%,100%{transform:translateX(120%)}}
 
+/* ===== HIỆU ỨNG MỞ THIỆP: phượng to ra rồi mờ dần (giữ nguyên góc, không xoay) ===== */
+.cover.opening .c-bg{overflow:visible}
+.cover.opening .c-bg .a1{transform-origin:30% 40%;animation:sx-ph1 ${OPEN_MS}ms cubic-bezier(.25,.1,.25,1) forwards}
+.cover.opening .c-bg .a2{transform-origin:60% 30%;animation:sx-ph2 ${OPEN_MS}ms cubic-bezier(.25,.1,.25,1) forwards}
+.cover.opening .c-bg .a3,
+.cover.opening .c-bg .a4,
+.cover.opening .c-in,
+.cover.opening .seal{animation:sx-out .5s ease forwards}
+.cover.opening .c-bg{transition:background .9s ease .5s,border-color .9s ease .5s;background:rgba(255,240,231,0);border-color:transparent}
+.cover.opening .card0{transition:box-shadow .9s ease .5s;box-shadow:none}
+@keyframes sx-ph1{
+  0%{transform:rotate(10deg) scale(1);opacity:.9}
+  55%{transform:rotate(10deg) scale(2.3);opacity:1}
+  100%{transform:rotate(10deg) scale(2.7);opacity:0}
+}
+@keyframes sx-ph2{
+  0%{transform:scaleX(-1) rotate(5deg) scale(1);opacity:.9}
+  55%{transform:scaleX(-1) rotate(5deg) scale(2.3);opacity:1}
+  100%{transform:scaleX(-1) rotate(5deg) scale(2.7);opacity:0}
+}
+@keyframes sx-out{to{opacity:0}}
+
 /* ===== TIÊU ĐỀ + DẢI XANH ===== */
 .top{position:relative;z-index:10;padding:calc(var(--u)*48) 0 calc(var(--u)*200);text-align:center}
 .nmh{text-align:left;padding-left:calc(var(--u)*24);margin-bottom:calc(var(--u)*24);text-transform:uppercase;font-family:var(--f-display),serif;
@@ -138,10 +164,23 @@ const CSS = `
 .band .pl{position:absolute;left:calc(var(--u)*-90);top:0;width:calc(var(--u)*230);height:calc(var(--u)*480);z-index:10}
 .band .pr2{position:absolute;left:calc(50% + var(--u)*77.5);top:calc(var(--u)*-120);width:calc(var(--u)*155);height:calc(var(--u)*320);z-index:10;transform:scaleX(-1)}
 .band .pl img,.band .pr2 img{width:100%;height:100%;object-fit:contain;display:block}
-.band .pl img{object-position:left center}
-.band .pr2 img{object-position:right center}
+.band .pl img{object-position:left center;transform-origin:30% 35%}
+.band .pr2 img{object-position:right center;transform-origin:70% 45%}
 .band .hy{position:relative;z-index:20;width:calc(var(--u)*155);height:calc(var(--u)*155)}
 .band .hy img{width:100%;height:100%;object-fit:contain}
+
+/* Phượng trong thiệp: to ra khi thiệp vừa mở, sau đó lắc lư nhẹ như đang bay */
+.col.on .band .pl img{animation:sx-grow 1.2s cubic-bezier(.2,.8,.3,1) .2s both,sx-fly 5s ease-in-out 1.4s infinite}
+.col.on .band .pr2 img{animation:sx-grow 1.2s cubic-bezier(.2,.8,.3,1) .4s both,sx-fly 5.6s ease-in-out 1.6s infinite}
+.col:not(.on) .band .pl img,.col:not(.on) .band .pr2 img{opacity:0}
+@keyframes sx-grow{from{transform:scale(.6);opacity:0}to{transform:scale(1.08);opacity:1}}
+@keyframes sx-fly{
+  0%,100%{transform:scale(1.08) translate(0,0) rotate(0)}
+  25%{transform:scale(1.1) translate(calc(var(--u)*3),calc(var(--u)*-7)) rotate(1.4deg)}
+  50%{transform:scale(1.08) translate(0,calc(var(--u)*-3)) rotate(0)}
+  75%{transform:scale(1.06) translate(calc(var(--u)*-3),calc(var(--u)*4)) rotate(-1.4deg)}
+}
+
 .hero-img{position:relative;z-index:30;width:calc(var(--u)*200);aspect-ratio:3/4;margin:calc(var(--u)*24) auto 0;border-radius:999px 999px 10px 10px;background-size:cover;background-position:center;
   box-shadow:0 20px 40px -20px rgba(12,34,22,.7);border:3px solid var(--paper)}
 
@@ -175,7 +214,7 @@ const CSS = `
 .gal button{position:relative;aspect-ratio:1;border:1px solid rgba(0,0,0,.07);border-radius:8px;padding:0;cursor:pointer;overflow:hidden;background-size:cover;background-position:center}
 .gal .more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:600}
 .lb{position:fixed;inset:0;z-index:80;background:rgba(12,34,22,.92);display:flex;align-items:center;justify-content:center;gap:10px;padding:14px}
-.lb .big{width:min(360px,72vw);aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center, backgroundPosition: POS[lb]}
+.lb .big{width:min(360px,72vw);aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center}
 .lb button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
 .lb .x{position:absolute;top:10px;right:16px}
 
@@ -257,6 +296,8 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){
   .rise,.seal,.open:after,.gb img,.mus.on{animation:none}
   .cover{transition:none}
+  .cover.opening *{animation:none!important}
+  .col .band .pl img,.col .band .pr2 img{animation:none!important;opacity:1!important}
   .rv{opacity:1;transform:none;transition:none}
 }
 `;
@@ -286,6 +327,8 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
   const dress = W.dressColors.length > 0 ? W.dressColors : DEFAULT_DRESS;
 
   const [open, setOpen] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const openTimer = useRef<number | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [lb, setLb] = useState<number | null>(null);
   const [modal, setModal] = useState<null | "rsvp" | number>(null);
@@ -317,9 +360,18 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  useEffect(() => () => { if (openTimer.current) window.clearTimeout(openTimer.current); }, []);
+
   const openCard = () => {
-    setOpen(true);
+    if (opening || open) return; // chặn bấm nhiều lần
+    // Phát nhạc ngay lúc bấm: trình duyệt chỉ cho phát khi có thao tác của khách
     if (MUSIC && audio.current) audio.current.play().then(() => setPlaying(true)).catch(() => {});
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(true);
+      return;
+    }
+    setOpening(true); // phượng to ra rồi mờ dần, xong mới mở thiệp
+    openTimer.current = window.setTimeout(() => setOpen(true), OPEN_AT);
   };
   const toggleMusic = () => {
     const el = audio.current;
@@ -379,7 +431,7 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
       {MUSIC && <audio ref={audio} src={MUSIC} loop />}
 
       {/* BÌA */}
-      <section className={`cover ${open ? "off" : ""}`} aria-hidden={open}
+      <section className={`cover ${opening ? "opening" : ""} ${open ? "off" : ""}`} aria-hidden={open}
         style={COVER ? { background: `linear-gradient(rgba(12,34,22,.72),rgba(12,34,22,.82)),url(${COVER}) center/cover` } : undefined}>
         {RISE.map((x, i) => (
           <div key={i} className="rise" aria-hidden
@@ -402,13 +454,13 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
                 <small>{T.invites}</small>
                 <h2>{T.inviteSub}</h2>
               </div>
-              <div><button className="open" onClick={openCard}>{T.open}</button></div>
+              <div><button className="open" onClick={openCard} disabled={opening}>{T.open}</button></div>
             </div>
           </div>
         </div>
       </section>
 
-      <main className="col">
+      <main className={`col ${open ? "on" : ""}`}>
         <div className="bgp" aria-hidden />
         {/* họa tiết mờ phía sau */}
         <img className="deco" src={IMG.line} alt="" aria-hidden onError={hide} style={{ right: "50%", top: "calc(var(--u)*800)", height: "calc(var(--u)*850)" }} />
@@ -490,13 +542,9 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
             </>
           )}
           <div><a className="lnk" href={calUrl} target="_blank" rel="noreferrer">{T.addCal}</a></div>
-          {T.rsvp != null && (
-            <div style={{ marginTop: 22 }}>
-                <button className="btn" onClick={() => setModal("rsvp")}>
-                {T.rsvp}
-                </button>
-            </div>
-            )}
+          <div style={{ marginTop: 22 }}>
+            <button className="btn" onClick={() => setModal("rsvp")}>{T.rsvp}</button>
+          </div>
         </section>
 
         {/* ĐỊA ĐIỂM */}
@@ -536,8 +584,9 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
               <textarea rows={4} placeholder="Nhập lời chúc của bạn*" value={wish.text} onChange={(e) => setWish({ ...wish, text: e.target.value })} maxLength={1000} />
               <div className="rw">
                 <button className="wand" onClick={suggest} aria-label="Gợi ý lời chúc" title="Gợi ý lời chúc">🪄</button>
-                <button className="pill" onClick={sendWish}>Gửi lời chúc</button>
+                <button className="pill" onClick={sendWish} disabled={sending}>{sending ? "Đang gửi..." : "Gửi lời chúc"}</button>
               </div>
+              {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
             </div>
             {wishes.length > 0 && (
               <div className="wl">
@@ -574,7 +623,7 @@ export default function SongPhungXanhTemplate({ data, preview }: TemplateProps) 
         <div className="lb" role="dialog" aria-label="Xem ảnh" onClick={() => setLb(null)}>
           <button className="x" onClick={() => setLb(null)} aria-label="Đóng">✕</button>
           <button onClick={(e) => { e.stopPropagation(); setLb((lb + N - 1) % N); }} aria-label="Ảnh trước">‹</button>
-          <div className="big" style={{ backgroundImage: `url(${PHOTOS[lb]})` }} onClick={(e) => e.stopPropagation()} />
+          <div className="big" style={{ backgroundImage: `url(${PHOTOS[lb]})`, backgroundPosition: POS[lb] }} onClick={(e) => e.stopPropagation()} />
           <button onClick={(e) => { e.stopPropagation(); setLb((lb + 1) % N); }} aria-label="Ảnh sau">›</button>
         </div>
       )}

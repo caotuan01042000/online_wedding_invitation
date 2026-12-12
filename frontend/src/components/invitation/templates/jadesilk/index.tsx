@@ -107,23 +107,45 @@ const CSS = `
 .fall{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .fall i{position:absolute;top:-30px;opacity:0;animation:jsg-fall var(--d) ease-in-out var(--dl) infinite}
 @keyframes jsg-fall{0%{transform:translate(0,-8vh) rotate(0);opacity:0}10%{opacity:.55}50%{transform:translate(var(--sw),48vh) rotate(180deg);opacity:.6}92%{opacity:.45}100%{transform:translate(0,105vh) rotate(360deg);opacity:0}}
-.cwrap{position:relative;z-index:10;width:min(86vw,340px)}
-@media(min-width:640px){.cwrap{width:440px}}
-.cseal{position:absolute;left:50%;top:0;z-index:30;width:66px;height:66px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9382c,#7d1d15);color:#f1e4cb;font-size:28px;filter:drop-shadow(0 4px 10px rgba(5,25,18,.45));animation:jsg-pulse 2s ease-in-out infinite}
+.cwrap{position:relative;z-index:10;container-type:inline-size;
+  width:min(90vw,calc(86svh * .714),420px)}              /* to hơn, không tràn màn hình thấp */
+@media(min-width:640px){.cwrap{width:min(520px,calc(86svh * .714))}}
+
+.cseal{position:absolute;left:50%;top:0;z-index:30;
+  width:clamp(72px,19cqw,100px);height:clamp(72px,19cqw,100px);
+  transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9382c,#7d1d15);color:#f1e4cb;font-size:36px;
+  filter:drop-shadow(0 4px 10px rgba(5,25,18,.45));animation:jsg-pulse 2s ease-in-out infinite;will-change:transform,opacity}
 .cseal img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 @keyframes jsg-pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
-.ccard{position:relative;border-radius:8px;background-color:var(--paper);background-image:url(${IMG.paper});background-size:100% 100%;border:1px solid rgba(184,154,98,.55);box-shadow:0 25px 60px -12px rgba(2,14,10,.6),0 8px 24px rgba(2,14,10,.35);overflow:hidden;color:#082d23}
-.ccard:before{content:"";position:absolute;inset:12px;border:1px solid #b89a62;border-radius:4px;pointer-events:none}
-.cin{position:relative;z-index:2;padding:72px 24px 42px;text-align:center}
-.cin .eb{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(18,62,49,.75);margin-bottom:12px}
-.cin h1{display:flex;flex-direction:column;align-items:center;font-style:italic;line-height:1.1;font-size:clamp(34px,10vw,46px);color:var(--jade)}
-.cin h1 b{font-style:normal;font-size:16px;line-height:1.6;color:var(--red)}
-.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0;color:var(--gold)}
-.orn i{display:block;width:40px;height:1px;background:linear-gradient(to right,transparent,var(--gold))}
-.orn i:last-child{transform:scaleX(-1)}
-.cin .dt{font-size:20px;letter-spacing:.06em;color:var(--ink)}
-.cin .sal{font-size:17px;margin-top:20px;font-style:italic}
-.cin .gn{font-size:22px;color:var(--jade);margin:4px 0 22px;font-style:italic}
+
+/* seal: nhấn xuống một nhịp, rồi phóng to, mờ dần và biến mất */
+.cseal.go{animation:jsg-seal-open .95s cubic-bezier(.3,.1,.2,1) forwards}
+@keyframes jsg-seal-open{
+  0%{transform:translate(-50%,-50%) scale(1);opacity:1;filter:blur(0)}
+  22%{transform:translate(-50%,-50%) scale(.86);opacity:1;filter:blur(0)}
+  100%{transform:translate(-50%,-50%) scale(7);opacity:0;filter:blur(8px)}
+}
+
+.ccard{position:relative;display:flex;align-items:center;justify-content:center;
+  aspect-ratio:3/4.2;border-radius:10px;
+  background-color:var(--paper);background-image:url(${IMG.paper});background-size:100% 100%;
+  border:1px solid rgba(184,154,98,.55);
+  box-shadow:0 25px 60px -12px rgba(2,14,10,.6),0 8px 24px rgba(2,14,10,.35);
+  overflow:hidden;color:#082d23}
+.ccard:before{content:"";position:absolute;inset:3.2cqw;border:1px solid #b89a62;border-radius:4px;pointer-events:none}
+/* thiệp hơi phóng lên và mờ đi trong lúc seal bung ra */
+.ccard.go{animation:jsg-card-open .8s .25s ease-in forwards}
+@keyframes jsg-card-open{to{transform:scale(1.12);opacity:0;filter:blur(4px)}}
+
+.cin{position:relative;z-index:2;width:100%;padding:14cqw 8cqw 10cqw;text-align:center}
+.cin .eb{font-size:clamp(11px,2.8cqw,14px);letter-spacing:.3em;text-transform:uppercase;color:rgba(18,62,49,.75);margin-bottom:3cqw}
+.cin h1{display:flex;flex-direction:column;align-items:center;font-style:italic;line-height:1.1;font-size:clamp(34px,12.5cqw,66px);color:var(--jade)}
+.cin h1 b{font-style:normal;font-size:clamp(16px,4.2cqw,22px);line-height:1.6;color:var(--red)}
+.cin .dt{font-size:clamp(18px,5.2cqw,26px);letter-spacing:.06em;color:var(--ink)}
+.cin .sal{font-size:clamp(16px,4.4cqw,22px);margin-top:6cqw;font-style:italic}
+.cin .gn{font-size:clamp(22px,6cqw,30px);color:var(--jade);margin:1cqw 0 7cqw;font-style:italic}
+.cbtn:disabled{cursor:default}
 .cbtn{position:relative;overflow:hidden;border:1px solid #b89a62;border-radius:6px;padding:11px 36px;font:inherit;font-size:15px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--ivory);background:#063b2b url(${IMG.band}) center/cover;box-shadow:0 4px 14px rgba(3,25,18,.35)}
 .cbtn:after{content:"";position:absolute;top:0;bottom:0;width:32px;left:-40px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:jsg-shine 3s ease-in-out infinite}
 @keyframes jsg-shine{0%{left:-40px}50%,100%{left:120%}}
@@ -245,6 +267,8 @@ export default function JadeSilkTemplate({ data, preview }: TemplateProps) {
   const names = `${W.groom.short} & ${W.bride.short}`;
 
   const [open, setOpen] = useState(false);
+  const [opening, setOpening] = useState(false); // đang chạy hiệu ứng mở
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [lb, setLb] = useState<number | null>(null);
@@ -283,10 +307,16 @@ export default function JadeSilkTemplate({ data, preview }: TemplateProps) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [dlg, lb]);
+  useEffect(() => () => { if (openTimer.current) clearTimeout(openTimer.current); }, []);
 
   const openCard = () => {
-    setOpen(true);
+    if (opening || open) return; // chặn bấm đúp
+    // phải gọi play() ngay trong lúc khách chạm thì trình duyệt mới cho phát nhạc
     if (MUSIC && audio.current) audio.current.play().then(() => setPlaying(true)).catch(() => {});
+    // khách bật "giảm chuyển động" thì mở luôn, không chạy hiệu ứng
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOpen(true); return; }
+    setOpening(true);
+    openTimer.current = setTimeout(() => setOpen(true), 900); // seal chạy xong thì bìa mới mờ đi
   };
   const toggleMusic = () => {
     const el = audio.current;
@@ -357,7 +387,7 @@ export default function JadeSilkTemplate({ data, preview }: TemplateProps) {
       {MUSIC && <audio ref={audio} src={MUSIC} loop preload="none" />}
 
       {/* BÌA */}
-      <section className={`cv ${open ? "off" : ""}`} aria-hidden={open}
+      <section className={`cv ${opening ? "opening" : ""} ${open ? "off" : ""}`} aria-hidden={open}
         style={COVER ? { backgroundImage: `linear-gradient(rgba(7,27,22,.55),rgba(7,27,22,.72)),url(${COVER})` } : undefined}>
         <div className="fall" aria-hidden>
           {FALL.map((x, i) => (
@@ -366,9 +396,9 @@ export default function JadeSilkTemplate({ data, preview }: TemplateProps) {
             </i>
           ))}
         </div>
-        <div className="cwrap">
-          <div className="cseal" aria-hidden><Asset src={IMG.seal} fallback={<span>囍</span>} /></div>
-          <div className="ccard">
+         <div className="cwrap">
+            <div className={`cseal ${opening ? "go" : ""}`} aria-hidden><Asset src={IMG.seal} fallback={<span>囍</span>} /></div>
+            <div className={`ccard ${opening ? "go" : ""}`}>
             <Asset src={IMG.knot} className="abs" style={{ top: "-2%", right: -22, height: 112, width: "auto", opacity: 0.95 }} />
             <Asset src={IMG.cloudA} className="abs" style={{ bottom: "2%", left: -40, height: 80, width: "auto", opacity: 0.4 }} />
             <div className="cin">
@@ -378,11 +408,11 @@ export default function JadeSilkTemplate({ data, preview }: TemplateProps) {
               <p className="dt">{dd}.{mm}.{y}</p>
               <p className="sal">{T.salutation}</p>
               <p className="gn">{T.guest}</p>
-              <button className="cbtn" onClick={openCard}>{T.open}</button>
+               <button className="cbtn" onClick={openCard} disabled={opening}>{T.open}</button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
       <main className="col" style={{ color: th.ink }}>
         {/* HERO */}
