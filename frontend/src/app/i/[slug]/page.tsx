@@ -19,12 +19,44 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const data = await load(slug);
   if (!data) return { title: "Không tìm thấy thiệp" };
+
+  // Chọn ảnh theo thứ tự ưu tiên
+  const image =
+    data.media.cover_url ??
+    data.media.hero_url ??
+    data.media.photos[0]?.url ??
+    data.media.groom_url ??
+    null;
+
+  const e = data.event;
+  const date = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month: "numeric", year: "numeric",
+  }).format(new Date(e.ceremony_at));
+  const description = `Trân trọng kính mời bạn đến dự lễ cưới ngày ${date}${e.venue_name ? ` tại ${e.venue_name}` : ""}.`;
+
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
+
   return {
+    metadataBase: new URL(site),
     title: data.title,
-    openGraph: { title: data.title, images: data.media.cover_url ? [data.media.cover_url] : [] }, // preview on Zalo / Facebook
+    description,
+    openGraph: {
+      type: "website",
+      title: data.title,
+      description,
+      url: `/i/${slug}`,
+      siteName: "Thiệp Cưới",
+      locale: "vi_VN",
+      images: image ? [{ url: image, width: 1200, height: 630, alt: data.title }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: data.title,
+      description,
+      images: image ? [image] : [],
+    },
   };
 }
-
 export default async function InvitationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await load(slug);
