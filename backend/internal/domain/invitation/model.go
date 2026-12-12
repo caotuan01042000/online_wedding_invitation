@@ -36,10 +36,10 @@ type ScheduleItem struct {
 }
 
 type Gift struct {
-	Side        string `json:"side"` // groom | bride
-	Bank        string `json:"bank"`
-	AccountNo   string `json:"account_no"`
-	AccountName string `json:"account_name"`
+	Side        string  `json:"side"` // groom | bride
+	Bank        string  `json:"bank"`
+	AccountNo   string  `json:"account_no"`
+	AccountName string  `json:"account_name"`
 	QRMediaID   *string `json:"qr_media_id"`
 }
 
@@ -87,19 +87,20 @@ type Summary struct {
 
 // Render is the payload the frontend feeds into a template (see documents/02-api.md section 2.1).
 type Render struct {
-	ID       string         `json:"id"`
-	Slug     string         `json:"slug"`
-	Title    string         `json:"title"`
-	Status   string         `json:"status"`
-	Template RenderTemplate `json:"template"`
-	Theme    map[string]any `json:"theme"`
-	Sections map[string]any `json:"sections"`
-	Couple   Couple         `json:"couple"`
-	Event    Event          `json:"event"`
-	Schedule []ScheduleItem `json:"schedule"`
-	Gifts    []RenderGift   `json:"gifts"`
-	Media    RenderMedia    `json:"media"`
-	Wishes   []RenderWish   `json:"wishes"`
+	ID            string         `json:"id"`
+	Slug          string         `json:"slug"`
+	Title         string         `json:"title"`
+	Status        string         `json:"status"`
+	Template      RenderTemplate `json:"template"`
+	Theme         map[string]any `json:"theme"`
+	Sections      map[string]any `json:"sections"`
+	Couple        Couple         `json:"couple"`
+	Event         Event          `json:"event"`
+	Schedule      []ScheduleItem `json:"schedule"`
+	Gifts         []RenderGift   `json:"gifts"`
+	Media         RenderMedia    `json:"media"`
+	Wishes        []RenderWish   `json:"wishes"`
+	ShareImageURL *string        `json:"share_image_url"`
 }
 
 type RenderTemplate struct {

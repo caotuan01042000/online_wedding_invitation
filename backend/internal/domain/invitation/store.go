@@ -315,6 +315,15 @@ func (s *Store) RenderByID(ctx context.Context, id string) (*Render, error) {
 	if r.Media, err = s.loadMedia(ctx, id); err != nil {
 		return nil, err
 	}
+	if ogID, _ := custom["og_photo_id"].(string); ogID != "" {
+		for _, p := range r.Media.Photos {
+			if p["id"] == ogID {
+				u := p["url"]
+				r.ShareImageURL = &u
+				break
+			}
+		}
+	}
 	if r.Wishes, err = s.loadWishes(ctx, id); err != nil {
 		return nil, err
 	}

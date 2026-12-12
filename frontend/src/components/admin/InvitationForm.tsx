@@ -110,15 +110,23 @@ interface Props {
   initial: FormState;
   qrOptions?: MediaItem[]; // uploaded QR images (edit mode only)
   onSubmit: (body: object) => Promise<void>; // throw ApiError to show field errors
+  photoOptions?: MediaItem[];
 }
 
-export default function InvitationForm({ mode, templates, initial, qrOptions = [], onSubmit }: Props) {
-  const [f, setF] = useState<FormState>(initial);
+export default function InvitationForm({ mode, templates, initial, qrOptions = [], photoOptions = [], onSubmit }: Props) {  const [f, setF] = useState<FormState>(initial);
   const [fields, setFields] = useState<Errors>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const ogId = typeof f.keep.settings.og_photo_id === "string" ? f.keep.settings.og_photo_id : "";
+  const setOg = (id: string) =>
+    setF((s) => {
+      const next = { ...s.keep.settings };
+      if (id) next.og_photo_id = id; else delete next.og_photo_id;
+      return { ...s, keep: { ...s.keep, settings: next } };
+    });
+    
   const autoSlug = [slugify(f.groom.short_name), slugify(f.bride.short_name)].filter(Boolean).join("-");
   const setE = (k: keyof FormState["event"]) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, event: { ...f.event, [k]: e.target.value } });
 
@@ -248,7 +256,29 @@ export default function InvitationForm({ mode, templates, initial, qrOptions = [
         <button type="button" className="b g s" onClick={() => setF({ ...f, gifts: [...f.gifts, { side: "bride", bank: "", account_no: "", account_name: "", qr_media_id: null }] })}>+ Thêm tài khoản</button>
         {mode === "edit" && qrOptions.length === 0 && <p>Muốn gắn ảnh QR: tải ảnh ở mục &quot;Ảnh QR nhận mừng&quot; bên dưới, rồi chọn ở đây.</p>}
       </div>
-
+      {mode === "edit" && (
+        <div className="card sec">
+          <h3>Ảnh hiện khi gửi link (Messenger, Zalo)</h3>
+          {photoOptions.length === 0 ? (
+            <p>Tải ảnh vào album bên dưới trước, rồi quay lại chọn ảnh ở đây.</p>
+          ) : (
+            <>
+              <p>Chọn một ảnh trong album. Không chọn thì dùng ảnh bìa hoặc ảnh đầu tiên.</p>
+              <div className="mm-grid">
+                <button type="button" className={`b s ${ogId === "" ? "" : "g"}`} onClick={() => setOg("")}>Tự động</button>
+                {photoOptions.map((p) => (
+                  <button key={p.id} type="button" onClick={() => setOg(p.id)}
+                    style={{ padding: 0, border: ogId === p.id ? "3px solid #687C52" : "3px solid transparent", borderRadius: 10, background: "none", cursor: "pointer" }}
+                    aria-pressed={ogId === p.id} aria-label="Chọn làm ảnh chia sẻ">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt="" style={{ display: "block", width: "100%", height: 110, objectFit: "cover", borderRadius: 7, objectPosition: `${p.focus_x ?? 50}% ${p.focus_y ?? 30}%` }} />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {mode === "create" && (
         <div className="card sec">
           <h3>7. Ảnh, nhạc và QR</h3>

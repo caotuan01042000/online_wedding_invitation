@@ -48,7 +48,12 @@ export default function EditInvitationPage() {
             <a className="b g" href={`/preview/${id}`} target="_blank" rel="noreferrer">Xem thiệp</a>
           </div>
           <PublishBox id={id} slug={meta.slug} status={meta.status} />
-          <InvitationForm mode="edit" templates={tpls} initial={initial} qrOptions={media.filter((m) => m.kind === "qr")} onSubmit={save} />
+          <InvitationForm
+            mode="edit" templates={tpls} initial={initial}
+            qrOptions={media.filter((m) => m.kind === "qr")}
+            photoOptions={media.filter((m) => m.kind === "photo")}
+            onSubmit={save}
+          />
           <MediaManager invitationId={id} items={media} onChange={reloadMedia} />
         </>
       )}

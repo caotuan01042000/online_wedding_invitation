@@ -41,6 +41,7 @@ export interface InvitationData {
   gifts: { side: "groom" | "bride"; bank: string; account_no: string; account_name: string; qr_url: string | null }[];
   media: InvitationMedia;
   wishes: { id: string; guest_name: string; message: string; created_at: string }[];
+  share_image_url?: string | null;
 }
 
 // Every template component receives exactly this.

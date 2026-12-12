@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // Chọn ảnh theo thứ tự ưu tiên
   const image =
+    data.share_image_url ??
     data.media.cover_url ??
     data.media.hero_url ??
     data.media.photos[0]?.url ??
-    data.media.groom_url ??
     null;
 
   const e = data.event;
@@ -37,16 +37,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
 
   return {
-    metadataBase: new URL(site),
     title: data.title,
     description,
     openGraph: {
       type: "website",
       title: data.title,
       description,
-      url: `/i/${slug}`,
-      siteName: "Thiệp Cưới",
-      locale: "vi_VN",
       images: image ? [{ url: image, width: 1200, height: 630, alt: data.title }] : [],
     },
     twitter: {
@@ -57,6 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
   };
 }
+
 export default async function InvitationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await load(slug);
