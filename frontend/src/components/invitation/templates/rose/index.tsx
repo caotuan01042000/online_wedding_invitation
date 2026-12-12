@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Playfair_Display, Be_Vietnam_Pro } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toRoseW } from "./adapter";
+import { useWishes } from "../../shared/useWishes";
 
 const serif = Playfair_Display({ subsets: ["vietnamese", "latin"], style: ["normal", "italic"] });
 const sans = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["300", "400", "500"] });
@@ -121,7 +122,7 @@ function Flower({ size = 120, className = "", style }: { size?: number; classNam
 
 const shade = (i: number) => ({ background: `linear-gradient(${150 + i * 25}deg,#FDEEF2,${i % 2 ? "#E8668B" : "#F4A9BE"})` });
 
-export default function RoseTemplate({ data }: TemplateProps) {
+export default function RoseTemplate({ data, preview }: TemplateProps) {
   const W = useMemo(() => toRoseW(data), [data]);
   const photos = data.media.photos;
   const N = photos.length || 6; // no photos yet: 6 placeholders
@@ -135,10 +136,7 @@ export default function RoseTemplate({ data }: TemplateProps) {
   const [rsvp, setRsvp] = useState({ name: "", attend: "yes", guests: "1" });
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
-  const [wishes, setWishes] = useState([
-    { name: "Gia đình cô Lan", text: "Chúc hai cháu trăm năm hạnh phúc!" },
-    { name: "Bạn thân cô dâu", text: "Chúc hai bạn luôn yêu thương nhau như ngày đầu!" },
-  ]);
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
 
@@ -174,11 +172,9 @@ export default function RoseTemplate({ data }: TemplateProps) {
   const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
   const weekday = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"][d.getDay()];
 
-  const sendWish = () => {
-    if (!wish.text.trim()) return;
-    // TODO: gọi API backend để lưu lời chúc
-    setWishes([{ name: wish.name.trim() || "Khách mời", text: wish.text }, ...wishes]);
-    setWish({ name: "", text: "" });
+  const sendWish = async () => {
+    if (!wish.name.trim() || !wish.text.trim()) return;
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;
@@ -320,7 +316,8 @@ export default function RoseTemplate({ data }: TemplateProps) {
           <div className="card">
             <label>Tên của bạn<input value={wish.name} onChange={(e) => setWish({ ...wish, name: e.target.value })} /></label>
             <label>Lời chúc<textarea rows={3} value={wish.text} onChange={(e) => setWish({ ...wish, text: e.target.value })} /></label>
-            <button className="btn" style={{ width: "100%" }} onClick={sendWish}>Gửi lời chúc</button>
+            <button className="btn pill" onClick={sendWish} disabled={sending}>GỬI LỜI CHÚC</button>
+              {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
           </div>
           {wishes.map((x, i) => <div className="wish" key={i}><b>{x.name}</b><p className="sm">{x.text}</p></div>)}
         </div>

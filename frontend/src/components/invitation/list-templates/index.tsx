@@ -3,24 +3,24 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import "./list-templates.css";
-
+import TemplateGallery from "./TemplateGallery";
 
 interface Me { username: string; full_name: string | null; role: "admin" | "user" }
 
 // Mẫu thật (ready) trỏ tới trang xem thử. Sau này thay bằng API công khai /api/public/templates.
 // Dữ liệu tạm: thay bằng kết quả API khi backend sẵn sàng.
-const TEMPLATES = [
-  { code: "rose", name: "Hoàng Long & Bảo Ngọc", href: "/template?code=rose" },
-  { code: "cream", name: "Hoàng Nam & Thảo Vy", href: "/template?code=cream" },
-  { code: "green", name: "Hải Nam & Khánh Linh", href: "/template?code=green" },
-  { code: "dragon", name: "Trung Hiếu & Thanh Hà", href: "/template?code=dragon" },
-  { code: "gold", name: "Tuấn Kiệt & Thu Hà", href: "/template?code=gold" },
-  { code: "pink", name: "Minh Quân & Thu Hà", href: "/template?code=pink" },
-  { code: "red", name: "Gia Khánh & Quỳnh Anh", href: "/template?code=red" },
-  { code: "leaf", name: "Minh Quân & Ngọc Anh", href: "/template?code=leaf" },
-  { code: "ivory", name: "Xuân Trường & Mai Anh", href: "/template?code=ivory" },
-  { code: "wine", name: "Tuấn Kiệt & Thanh Hà", href: "/template?code=wine" },
-];
+// const TEMPLATES = [
+//   { code: "rose", name: "Hoàng Long & Bảo Ngọc", href: "/template?code=rose" },
+//   { code: "cream", name: "Hoàng Nam & Thảo Vy", href: "/template?code=cream" },
+//   { code: "green", name: "Hải Nam & Khánh Linh", href: "/template?code=green" },
+//   { code: "dragon", name: "Trung Hiếu & Thanh Hà", href: "/template?code=dragon" },
+//   { code: "gold", name: "Tuấn Kiệt & Thu Hà", href: "/template?code=gold" },
+//   { code: "pink", name: "Minh Quân & Thu Hà", href: "/template?code=pink" },
+//   { code: "red", name: "Gia Khánh & Quỳnh Anh", href: "/template?code=red" },
+//   { code: "leaf", name: "Minh Quân & Ngọc Anh", href: "/template?code=leaf" },
+//   { code: "ivory", name: "Xuân Trường & Mai Anh", href: "/template?code=ivory" },
+//   { code: "wine", name: "Tuấn Kiệt & Thanh Hà", href: "/template?code=wine" },
+// ];
 
 const STEPS = [
   { n: 1, t: "Chọn mẫu", d: "Thiệp đậm chất Việt Nam, đổi mẫu lúc nào cũng được" },
@@ -54,26 +54,7 @@ export default function ListTemplate() {
   return (
     <div>
       {/* DANH SÁCH MẪU */}
-      <section id="mau" className="gallery">
-        <div className="gallery-heading">
-          <h1>Mẫu thiệp mời đám cưới</h1>
-          <p>Tạo miễn phí · Thử 3 ngày · Đẹp mới thanh toán</p>
-          <small>Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa</small>
-        </div>
-        <div className="template-grid">
-          {TEMPLATES.map((t, i) => (
-            <Link key={t.code} href={t.href} className={`template-card theme-${i}`}>
-              <div className="template-art">
-                <span className="template-badge">{i < 3 ? "Hot" : "Mới"}</span>
-                <span className="template-kicker">SAVE THE DATE</span>
-                <span className="template-ornament">囍</span>
-                <span className="template-frame"><span>♥</span></span>
-                <span className="template-names">{t.name}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <TemplateGallery />
 
       {/* 3 BƯỚC */}
       <section id="buoc" className="sec dark">

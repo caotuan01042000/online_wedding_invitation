@@ -26,6 +26,7 @@ type Template struct {
 	ThumbnailURL *string        `json:"thumbnail_url"`
 	Config       map[string]any `json:"config"` // default theme + sections
 	IsActive     bool           `json:"is_active"`
+	DemoInvitationID *string   `json:"demo_invitation_id"` 
 	CreatedAt    time.Time      `json:"created_at"`
 }
 
@@ -47,17 +48,28 @@ type Patch struct {
 	IsActive     *bool
 }
 
+// PublicItem is what the public template list shows.
+type PublicItem struct {
+	ID           string   `json:"id"`
+	Code         string   `json:"code"`
+	Name         string   `json:"name"`
+	Description  *string  `json:"description"`
+	ThumbnailURL *string  `json:"thumbnail_url"`
+	Tags         []string `json:"tags"` // read from config.tags
+	HasDemo      bool     `json:"has_demo"`
+}
+
 type Store struct{ pool *pgxpool.Pool }
 
 func New(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
 
-const cols = `id::text, code, name, description, thumbnail_url, config, is_active, created_at`
+const cols = `id::text, code, name, description, thumbnail_url, config, is_active, demo_invitation_id::text, created_at`
 
 type scanner interface{ Scan(dest ...any) error }
 
 func scan(row scanner) (*Template, error) {
 	var t Template
-	if err := row.Scan(&t.ID, &t.Code, &t.Name, &t.Description, &t.ThumbnailURL, &t.Config, &t.IsActive, &t.CreatedAt); err != nil {
+	if err := row.Scan(&t.ID, &t.Code, &t.Name, &t.Description, &t.ThumbnailURL, &t.Config, &t.IsActive, &t.DemoInvitationID, &t.CreatedAt); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) || pgCode(err) == "22P02" {
 			return nil, ErrNotFound
 		}
@@ -157,9 +169,25 @@ func (s *Store) Update(ctx context.Context, id string, p Patch) (*Template, erro
 	return s.Get(ctx, id)
 }
 
-// Delete removes a template. Returns ErrInUse when invitations still reference it (FK violation).
+
+// Delete removes a template together with its demo invitation.
+// Returns ErrInUse when other invitations still reference it (the transaction rolls back).
 func (s *Store) Delete(ctx context.Context, id string) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM tbl_templates WHERE id = $1::uuid`, id)
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	if _, err := tx.Exec(ctx, `
+		DELETE FROM tbl_invitations
+		WHERE id = (SELECT demo_invitation_id FROM tbl_templates WHERE id = $1::uuid)`, id); err != nil {
+		if pgCode(err) == "22P02" {
+			return ErrNotFound
+		}
+		return err
+	}
+	tag, err := tx.Exec(ctx, `DELETE FROM tbl_templates WHERE id = $1::uuid`, id)
 	switch pgCode(err) {
 	case "23503":
 		return ErrInUse
@@ -167,6 +195,68 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 		return ErrNotFound
 	}
 	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return tx.Commit(ctx)
+}
+
+// ListPublic returns active templates for the public gallery.
+func (s *Store) ListPublic(ctx context.Context) ([]PublicItem, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT t.id::text, t.code, t.name, t.description,
+			COALESCE(
+				(SELECT m.url FROM tbl_media m
+				WHERE m.invitation_id = t.demo_invitation_id AND m.kind = 'preview'
+				ORDER BY m.created_at DESC LIMIT 1),
+				t.thumbnail_url),
+			t.config->'tags', t.demo_invitation_id IS NOT NULL
+		FROM tbl_templates t
+		WHERE t.is_active
+		ORDER BY t.created_at, t.code`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	items := []PublicItem{}
+	for rows.Next() {
+		var x PublicItem
+		if err := rows.Scan(&x.ID, &x.Code, &x.Name, &x.Description, &x.ThumbnailURL, &x.Tags, &x.HasDemo); err != nil {
+			return nil, err
+		}
+		if x.Tags == nil {
+			x.Tags = []string{}
+		}
+		items = append(items, x)
+	}
+	return items, rows.Err()
+}
+
+// DemoInvitationID returns the demo invitation of an active template, or ErrNotFound.
+func (s *Store) DemoInvitationID(ctx context.Context, code string) (string, error) {
+	var id *string
+	err := s.pool.QueryRow(ctx,
+		`SELECT demo_invitation_id::text FROM tbl_templates WHERE code = $1 AND is_active`, code).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && id == nil) {
+		return "", ErrNotFound
+	}
+	if err != nil {
+		return "", err
+	}
+	return *id, nil
+}
+
+// SetDemo links an invitation as the demo of a template.
+func (s *Store) SetDemo(ctx context.Context, id, invitationID string) error {
+	tag, err := s.pool.Exec(ctx,
+		`UPDATE tbl_templates SET demo_invitation_id = $2::uuid WHERE id = $1::uuid`, id, invitationID)
+	if err != nil {
+		if pgCode(err) == "22P02" {
+			return ErrNotFound
+		}
 		return err
 	}
 	if tag.RowsAffected() == 0 {

@@ -1,0 +1,1 @@
+ALTER TABLE tbl_templates DROP COLUMN IF EXISTS demo_invitation_id;

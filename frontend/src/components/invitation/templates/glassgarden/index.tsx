@@ -6,6 +6,7 @@ import { Viaoda_Libre, Lora, Alex_Brush } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toGlassGardenW } from "./adapter";
 import { useScrollReveal } from "../../shared/useScrollReveal";
+import { useWishes } from "../../shared/useWishes";
 
 const display = Viaoda_Libre({ subsets: ["vietnamese", "latin"], weight: "400", variable: "--f-display" });
 const serif = Lora({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-serif" });
@@ -340,6 +341,7 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
   const on = (k: string) => data.sections[k] !== false;
 
   const PHOTOS = data.media.photos.map((p) => p.url);
+  const POS = data.media.photos.map((p) => p.pos ?? "50% 30%");
   const COVER_BG = data.media.background_url; // ảnh nền hoa lá riêng (tuỳ chọn), mặc định dùng floral-background
   const MUSIC = data.media.music_url ?? "";
   const GROOM_IMG = data.media.groom_url;
@@ -358,7 +360,7 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
   const [sug, setSug] = useState(0);
-  const [wishes, setWishes] = useState(data.wishes.map((w) => ({ name: w.guest_name, text: w.message, at: w.created_at })));
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
   const y = num(d, { year: "numeric" }), m = num(d, { month: "numeric" }), day = num(d, { day: "numeric" });
@@ -405,13 +407,11 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
   const mapUrl = W.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
   const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
 
-  const sendWish = () => {
+  const sendWish = async () => {
     if (!wish.name.trim() || !wish.text.trim()) return;
-    // TODO: gọi POST /api/public/invitations/{slug}/wishes khi có API (bỏ qua nếu preview)
-    void preview;
-    setWishes([{ name: wish.name.trim(), text: wish.text.trim(), at: new Date().toISOString() }, ...wishes]);
-    setWish({ name: "", text: "" });
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
+
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;
     // TODO: gọi POST /api/public/invitations/{slug}/rsvp khi có API (bỏ qua nếu preview)
@@ -536,7 +536,7 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
                   <h2 className="h">{T.gallery}</h2>
                   <div className="gal">
                     {PHOTOS.map((u, i) => (
-                      <button key={i} style={{ backgroundImage: `url(${u})` }} onClick={() => setLb(i)} aria-label={`Xem ảnh ${i + 1}`} />
+                      <button key={i} style={{ backgroundImage: `url(${u})`, backgroundPosition: POS[i] }} onClick={() => setLb(i)} aria-label={`Xem ảnh ${i + 1}`} />
                     ))}
                   </div>
                 </div>
@@ -632,7 +632,8 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
                     <textarea rows={4} placeholder="Nhập lời chúc của bạn*" value={wish.text} onChange={(e) => setWish({ ...wish, text: e.target.value })} maxLength={1000} />
                     <div className="rw">
                       <button className="wand" onClick={suggest} aria-label="Gợi ý lời chúc" title="Gợi ý lời chúc">🪄</button>
-                      <button className="btn solid" onClick={sendWish}>{T.sendWish}</button>
+                      <button className="btn pill" onClick={sendWish} disabled={sending}>{T.sendWish}</button>
+                        {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
                     </div>
                   </div>
                   {wishes.length > 0 && (
@@ -676,7 +677,7 @@ export default function GlassGardenTemplate({ data, preview }: TemplateProps) {
         <div className="lb" role="dialog" aria-label="Xem ảnh" onClick={() => setLb(null)}>
           <button className="x" onClick={() => setLb(null)} aria-label="Đóng">✕</button>
           <button onClick={(e) => { e.stopPropagation(); setLb((lb + PHOTOS.length - 1) % PHOTOS.length); }} aria-label="Ảnh trước">‹</button>
-          <div className="big" style={{ backgroundImage: `url(${PHOTOS[lb]})` }} onClick={(e) => e.stopPropagation()} />
+          <div className="big" style={{ backgroundImage: `url(${PHOTOS[lb]})`, backgroundPosition: POS[lb] }} onClick={(e) => e.stopPropagation()} />
           <button onClick={(e) => { e.stopPropagation(); setLb((lb + 1) % PHOTOS.length); }} aria-label="Ảnh sau">›</button>
           <p className="cn">{lb + 1} / {PHOTOS.length}</p>
         </div>

@@ -10,10 +10,12 @@ import (
 
 	"online-wedding-invitation/internal/domain/invitation"
 	"online-wedding-invitation/internal/domain/wish"
+	"online-wedding-invitation/internal/domain/template"
 )
 
 type PublicInvitationStore interface {
 	RenderPublished(ctx context.Context, slug string) (*invitation.Render, error)
+	RenderByID(ctx context.Context, id string) (*invitation.Render, error)
 }
 
 type PublicWishStore interface {
@@ -23,6 +25,12 @@ type PublicWishStore interface {
 type Public struct {
 	Invitations PublicInvitationStore
 	Wishes      PublicWishStore
+	Templates   PublicTemplateStore
+}
+
+type PublicTemplateStore interface {
+	ListPublic(ctx context.Context) ([]template.PublicItem, error)
+	DemoInvitationID(ctx context.Context, code string) (string, error)
 }
 
 // Render returns the data a template needs, for guests (no login).
@@ -92,4 +100,40 @@ func (h *Public) SubmitWish(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusCreated, out)
 	}
+}
+
+// ListTemplates returns the active templates for the public gallery.
+//
+//	GET /api/public/templates
+//	200   : {"items": [{"id","code","name","description","thumbnail_url","tags","has_demo"}...]}
+func (h *Public) ListTemplates(w http.ResponseWriter, r *http.Request) {
+	items, err := h.Templates.ListPublic(r.Context())
+	if err != nil {
+		log.Printf("public list templates: %v", err)
+		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
+}
+
+// DemoRender returns the render payload of a template's demo invitation.
+//
+//	GET /api/public/templates/{code}/demo
+//	200   : same payload as /api/public/invitations/{slug}
+//	404   : template does not exist, is inactive, or has no demo yet
+func (h *Public) DemoRender(w http.ResponseWriter, r *http.Request) {
+	id, err := h.Templates.DemoInvitationID(r.Context(), strings.ToLower(r.PathValue("code")))
+	if err == nil {
+		var out *invitation.Render
+		if out, err = h.Invitations.RenderByID(r.Context(), id); err == nil {
+			writeJSON(w, http.StatusOK, out)
+			return
+		}
+	}
+	if errors.Is(err, template.ErrNotFound) || errors.Is(err, invitation.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "mẫu này chưa có demo")
+		return
+	}
+	log.Printf("public demo render: %v", err)
+	writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 }

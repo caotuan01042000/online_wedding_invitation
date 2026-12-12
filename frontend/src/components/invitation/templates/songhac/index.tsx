@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Lora, Great_Vibes } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toSongHacW } from "./adapter";
+import { useWishes } from "../../shared/useWishes";
 
 const serif = Lora({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-serif" });
 const script = Great_Vibes({ subsets: ["vietnamese", "latin", "latin-ext"], weight: "400", variable: "--f-script" });
@@ -270,7 +271,7 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
   const [rsvp, setRsvp] = useState({ name: "", attend: "yes", guests: "1" });
   const [rsvpDone, setRsvpDone] = useState(false);
   const [wish, setWish] = useState({ name: "", text: "" });
-  const [wishes, setWishes] = useState(data.wishes.map((w) => ({ name: w.guest_name, text: w.message })));
+  const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
 
   const d = useMemo(() => new Date(W.date), [W.date]);
   const y = num(d, { year: "numeric" }), m = num(d, { month: "numeric" }), day = num(d, { day: "numeric" });
@@ -340,14 +341,11 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
     </>
   );
 
-  const sendWish = () => {
-    if (!wish.text.trim()) return;
-    // TODO: gọi POST /api/public/invitations/{slug}/wishes khi có API (bỏ qua nếu preview)
-    void preview;
-    setWishes([{ name: wish.name.trim() || "Khách mời", text: wish.text.trim() }, ...wishes]);
-    setWish({ name: "", text: "" });
-    setModal(null);
+  const sendWish = async () => {
+    if (!wish.name.trim() || !wish.text.trim()) return;
+    if (await sendWishApi(wish.name, wish.text)) setWish({ name: "", text: "" });
   };
+
   const sendRsvp = () => {
     if (!rsvp.name.trim()) return;
     // TODO: gọi POST /api/public/invitations/{slug}/rsvp khi có API (bỏ qua nếu preview)
@@ -508,7 +506,8 @@ export default function SongHacTemplate({ data, preview }: TemplateProps) {
         {/* LƯU BÚT */}
         {on("guestbook") && (
           <Panel title={T.guestbook} cloudTop="r">
-            <button className="btn" onClick={() => setModal("wish")}>{T.sendWish}</button>
+            <button className="btn pill" onClick={sendWish} disabled={sending}>{T.sendWish}</button>
+              {wishError && <p role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{wishError}</p>}
             <div style={{ marginTop: 16 }}>{wishes.map((x, i) => <div className="wish" key={i}><b>{x.name}</b><p>{x.text}</p></div>)}</div>
           </Panel>
         )}

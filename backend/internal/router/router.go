@@ -28,7 +28,7 @@ func New(cfg *config.Config, users *user.Store, templates *template.Store, invit
 	registerSystemRoutes(mux)
 	registerAuthRoutes(mux, authH, secret)
 	registerAdminRoutes(mux, secret, users, adminH)
-	registerPublicRoutes(mux, &handler.Public{Invitations: invitations, Wishes: wishes}, rateLimit(10, time.Minute))
+	registerPublicRoutes(mux, &handler.Public{Invitations: invitations, Wishes: wishes, Templates: templates}, rateLimit(10, time.Minute))
 
 	mux.Handle("GET /", http.FileServer(http.Dir("web/static")))
 

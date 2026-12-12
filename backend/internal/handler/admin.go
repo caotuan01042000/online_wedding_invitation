@@ -26,6 +26,7 @@ type TemplateStore interface {
 	Create(ctx context.Context, createdBy string, n template.NewTemplate) (*template.Template, error)
 	Update(ctx context.Context, id string, p template.Patch) (*template.Template, error)
 	Delete(ctx context.Context, id string) error
+	SetDemo(ctx context.Context, id, invitationID string) error
 }
 
 

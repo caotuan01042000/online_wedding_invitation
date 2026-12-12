@@ -28,3 +28,16 @@ export const CATALOG: CatalogItem[] = [
 export const getCatalogItem = (slug: string) => CATALOG.find((c) => c.slug === slug);
 
 export const assetUrl = (slug: string, file: string) => `/templates/${slug}/${file}`;
+
+// Shape of GET /api/public/templates items.
+export interface PublicTemplate {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  thumbnail_url: string | null;
+  tags: string[];
+  has_demo: boolean;
+}
+
+export const demoPath = (code: string) => `/demo/${code}`;
