@@ -11,6 +11,9 @@ import SongHacTemplate from "./templates/songhac";
 import SongPhungXanhTemplate from "./templates/songphungxanh";
 import GlassGardenTemplate from "./templates/glassgarden";
 import JadeSilkTemplate from "./templates/jadesilk";
+import IvorySealTemplate from "./templates/ivoryseal";
+import VelureTemplate from "./templates/velure";
+import HacSenDoTemplate from "./templates/hacsendo";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 const templates: Record<string, ComponentType<TemplateProps>> = {
@@ -24,6 +27,9 @@ const templates: Record<string, ComponentType<TemplateProps>> = {
   songphungxanh: SongPhungXanhTemplate,
   glassgarden: GlassGardenTemplate,
   jadesilk: JadeSilkTemplate,
+  ivoryseal: IvorySealTemplate,
+  velure: VelureTemplate,
+  hacsendo: HacSenDoTemplate
 };
 
 // Every template is wrapped in the shared responsive frame (shared/frame.css).
