@@ -14,6 +14,7 @@ import JadeSilkTemplate from "./templates/jadesilk";
 import IvorySealTemplate from "./templates/ivoryseal";
 import VelureTemplate from "./templates/velure";
 import HacSenDoTemplate from "./templates/hacsendo";
+import MinimalismDoDamTemplate from "./templates/minimalismdodam";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 const templates: Record<string, ComponentType<TemplateProps>> = {
@@ -29,7 +30,8 @@ const templates: Record<string, ComponentType<TemplateProps>> = {
   jadesilk: JadeSilkTemplate,
   ivoryseal: IvorySealTemplate,
   velure: VelureTemplate,
-  hacsendo: HacSenDoTemplate
+  hacsendo: HacSenDoTemplate,
+  minimalismdodam: MinimalismDoDamTemplate
 };
 
 // Every template is wrapped in the shared responsive frame (shared/frame.css).

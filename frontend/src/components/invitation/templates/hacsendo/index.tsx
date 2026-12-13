@@ -201,7 +201,7 @@ const CSS = `
 .hsd-timeline .hsd-tl-content .hsd-tl-time{font-weight:600;line-height:1}
 .hsd-gallery{padding:0 8px 50px;color:var(--hsd-primary)}
 .hsd-gallery .hsd-gallery-head{padding-top:5px}
-.hsd-gallery .hsd-gallery-head>img{width:100%;aspect-ratio:3 / 2;object-fit:cover}
+.hsd-gallery .hsd-gallery-head>img{width:100%;aspect-ratio:1 / 2;object-fit:cover}
 .hsd-root .hsd-gallery .hsd-section-title{padding:12px 0;font-size:42px;line-height:1;margin-bottom:0;text-transform:uppercase;font-weight:600;color:var(--hsd-primary)}
 .hsd-root .hsd-gallery .hsd-section-title>span{text-transform:none;font-family:var(--hsd-script);font-weight:500;line-height:1;font-size:70px}
 .hsd-masonry{display:flex;align-items:flex-start;margin:0 -3px}
