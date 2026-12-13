@@ -6,6 +6,7 @@ import { Cormorant_Garamond, Great_Vibes, Montserrat } from "next/font/google";
 import type { TemplateProps } from "@/types/invitation";
 import { toHacSenDo } from "./adapter";
 import { useWishes } from "../../shared/useWishes";
+import { smoothScrollTo } from "@/utils/smoothScroll";
 
 /* Font dự phòng (khi chưa copy font gốc vào public/hacsendo/font). Có đủ bộ ký tự tiếng Việt. */
 const serif = Cormorant_Garamond({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-hsd-serif" });
@@ -686,6 +687,7 @@ export default function HacSenDoTemplate({ data, preview }: TemplateProps) {
   const [rsvpDone, setRsvpDone] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const hasAutoScrolled = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const { wishes, send: sendWishApi, sending, error: wishError } = useWishes(data, preview);
   useWow(root, open);
@@ -697,6 +699,21 @@ export default function HacSenDoTemplate({ data, preview }: TemplateProps) {
   const mapFallback = W.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
   const showMap = on("map");
   const events = W.events.filter((e) => e.at && (e.place || e.address || e.time));
+
+  const handleInvitationClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!open || preview || hasAutoScrolled.current) return;
+
+    const target = e.target as HTMLElement;
+
+    // Không cuộn khi click nút, link hoặc thành phần tương tác
+    if (target.closest("button, a, input, textarea, select")) return;
+
+    hasAutoScrolled.current = true;
+
+    smoothScrollTo(document.documentElement.scrollHeight, {
+      duration: 30000,
+    });
+  };
 
   useEffect(() => {
     if (!main) return;
@@ -866,7 +883,12 @@ export default function HacSenDoTemplate({ data, preview }: TemplateProps) {
       )}
 
       <main>
-        <div ref={root} className="hsd-root" style={vars}>
+          <div
+            ref={root}
+            className="hsd-root"
+            style={vars}
+            onClick={handleInvitationClick}
+          >
           {/* ẢNH BÌA */}
           <header className="hsd-banner hsd-shade" style={MAIN ? { backgroundImage: `url(${MAIN})` } : { backgroundImage: "linear-gradient(160deg,#b0202a,#83040d 55%,#5a0206)" }}>
             <div className="hsd-name-wrapper">
