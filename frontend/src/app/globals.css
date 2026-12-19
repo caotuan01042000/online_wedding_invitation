@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
+/*
+  Design tokens dùng chung cho trang marketing, đăng nhập/đăng ký và admin.
+  Tiền tố --c- để không đụng biến của các template thiệp (rose khai báo --paper, --ink trên :root).
+  Hướng thiết kế: giấy điệp + mực xanh đậm + một dấu son đỏ.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --c-bg: #F6F1E7;        /* nền trang */
+  --c-card: #FCF9F2;      /* thẻ, ô nhập */
+  --c-raised: #EEE7D8;    /* hàng đang chọn, vùng nhấn nhẹ */
+  --c-ink: #1E2A1F;       /* chữ chính */
+  --c-ink2: #4F5B4C;      /* chữ phụ */
+  --c-ink3: #656E5F;      /* chữ mờ, icon (4.7:1 trên nền trang) */
+  --c-line: rgba(30, 42, 31, 0.1);
+  --c-line2: rgba(30, 42, 31, 0.2);
+  --c-accent: #A72E23;    /* đỏ son: dấu 囍, nút chính ở trang khách */
+  --c-accent-h: #8F251C;
+  --c-on-accent: #FCF9F2;
+  --c-pos: #2F7D4F;
+  --c-neg: #B3261E;
+
+  --r-key: 6px;
+  --r-ctl: 10px;
+  --r-card: 14px;
+  --r-panel: 18px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-ui: var(--font-be-vietnam), system-ui, sans-serif;
+  --font-head: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-cjk: "Noto Serif TC", "Songti TC", "SimSun", "MS Mincho", serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--c-bg);
+  --color-foreground: var(--c-ink);
+  --font-sans: var(--font-ui);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { color-scheme: light; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Dấu son: chi tiết đặc trưng duy nhất, dùng làm logo, số bước và mẫu thiệp chưa có ảnh */
+.tc-seal {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-key);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font-family: var(--font-cjk);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  user-select: none;
+}
+.tc-seal.sm { width: 24px; height: 24px; font-size: 15px; border-radius: 4px; }
+.tc-seal.lg { width: 48px; height: 48px; font-size: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }

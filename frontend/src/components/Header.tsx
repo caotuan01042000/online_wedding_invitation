@@ -13,6 +13,7 @@ interface Me {
 export default function Header() {
   const [me, setMe] = useState<Me | null>(null);
   const [loaded, setLoaded] = useState(false); // tránh nháy nút trước khi biết là admin
+  const [menu, setMenu] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -45,34 +46,46 @@ export default function Header() {
   };
 
   const isAdmin = me?.role === "admin";
+  const close = () => setMenu(false);
 
   return (
     <header className="top">
-      <Link href="/home" className="logo">
-        <span className="mark">♥</span>
-        <span className="script">Thiệp Cưới</span>
+      <Link href="/home" className="logo" onClick={close}>
+        <span className="tc-seal" aria-hidden>囍</span>
+        <span className="wordmark">Thiệp Cưới</span>
       </Link>
 
-      <nav>
-        <a href="/list-templates">Mẫu thiệp</a>
-        <a href="#buoc">Cách làm</a>
-        <a href="#faq">Hỏi đáp</a>
+      <nav id="main-nav" className={menu ? "open" : ""}>
+        <a href="/list-templates" onClick={close}>Mẫu thiệp</a>
+        <a href="#buoc" onClick={close}>Cách làm</a>
+        <a href="#faq" onClick={close}>Hỏi đáp</a>
       </nav>
 
-      {/* Admin đăng nhập thì ẩn cả cụm: Xin chào / Trang quản trị / Đăng xuất */}
+      {/* Admin đăng nhập thì ẩn cả cụm: Xin chào / Đăng xuất */}
       {loaded && !isAdmin && (
         <div className="who">
-          {me && (
-            <span className="hello">
-              Xin chào, {me.full_name || me.username}
-            </span>
+          {me ? (
+            <>
+              <span className="hello">Xin chào, {me.full_name || me.username}</span>
+              <button className="btn ghost sm" onClick={logout}>Đăng xuất</button>
+            </>
+          ) : (
+            <Link href="/login" className="tlink">Đăng nhập</Link>
           )}
-
-          <button className="btn sm" onClick={logout}>
-            Đăng xuất
-          </button>
         </div>
       )}
+
+      <button
+        className="menu-btn"
+        aria-label={menu ? "Đóng menu" : "Mở menu"}
+        aria-expanded={menu}
+        aria-controls="main-nav"
+        onClick={() => setMenu(!menu)}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+          {menu ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 14h14" />}
+        </svg>
+      </button>
     </header>
   );
 }

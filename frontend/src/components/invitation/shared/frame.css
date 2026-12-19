@@ -69,10 +69,10 @@
 
 /* ---------- 2. Cột nội dung ---------- */
 /* Bề rộng cột chỉ chỉnh ở MỘT chỗ: COL_W trong InvitationFrame.tsx */
-.ivf .col {
+/* .ivf .col {
   max-width: var(--col-w);
   margin-inline: auto;
-}
+} */
 :where(.ivf) .col {
   container-type: inline-size; /* mẫu đã tự khai báo thì giữ nguyên */
   overflow-wrap: break-word; /* tên dài, địa chỉ dài không làm tràn cột */

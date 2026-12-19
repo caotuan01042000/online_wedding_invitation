@@ -10,7 +10,6 @@ const MENU = [
   { href: "/admin/users", label: "Người dùng" },
   { href: "/admin/templates", label: "Mẫu thiệp" },
   { href: "/admin/invitations", label: "Thiệp cưới" },
-  // Phase 2: { href: "/admin/invitations", label: "Thiệp cưới" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -36,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="ad">
       <nav>
-        <h2>Thiệp cưới · Admin</h2>
+        <h2><span className="tc-seal sm" aria-hidden>囍</span>Thiệp cưới</h2>
         {MENU.map((m) => {
           const on = m.exact ? path === m.href : path.startsWith(m.href);
           return <Link key={m.href} href={m.href} className={on ? "on" : ""}>{m.label}</Link>;

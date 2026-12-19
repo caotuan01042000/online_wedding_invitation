@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { landing } from "@/lib/auth";            
+import { landing } from "@/lib/auth";
 import "../auth.css";
 
 export default function LoginPage() {
@@ -48,6 +48,7 @@ export default function LoginPage() {
   return (
     <main className="lg">
       <form onSubmit={submit}>
+        <Link href="/" className="brand"><span className="tc-seal" aria-hidden>囍</span><span>Thiệp Cưới</span></Link>
         <h1>Đăng nhập</h1>
         <label>
           Tài khoản
@@ -58,7 +59,7 @@ export default function LoginPage() {
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
         <div className="err" role="alert">{error}</div>
-        <button disabled={loading}>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</button>
+        <button disabled={loading}>{loading ? "Đang đăng nhập" : "Đăng nhập"}</button>
         <p className="alt">Chưa có tài khoản? <Link href="/register">Đăng ký</Link></p>
       </form>
     </main>

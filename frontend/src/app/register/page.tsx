@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { landing } from "@/lib/auth";            
+import { landing } from "@/lib/auth";
 import "../auth.css";
 
 type Fields = Partial<Record<"username" | "email" | "password" | "full_name" | "confirm", string>>;
@@ -49,7 +49,8 @@ export default function RegisterPage() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 422 && data.fields) setFields(data.fields); // server-side field errors
       if (!res.ok) throw new Error(data.error || "Đăng ký thất bại");
-      router.replace(landing(data.role));    } catch (ex) {
+      router.replace(landing(data.role));
+    } catch (ex) {
       setError(ex instanceof Error ? ex.message : "Có lỗi xảy ra");
     } finally {
       setLoading(false);
@@ -59,6 +60,7 @@ export default function RegisterPage() {
   return (
     <main className="lg">
       <form onSubmit={submit} noValidate>
+        <Link href="/" className="brand"><span className="tc-seal" aria-hidden>囍</span><span>Thiệp Cưới</span></Link>
         <h1>Đăng ký</h1>
         <label>
           Tên đăng nhập
@@ -86,7 +88,7 @@ export default function RegisterPage() {
           {fields.confirm && <span className="fe">{fields.confirm}</span>}
         </label>
         <div className="err" role="alert">{error}</div>
-        <button disabled={loading}>{loading ? "Đang tạo tài khoản..." : "Đăng ký"}</button>
+        <button disabled={loading}>{loading ? "Đang tạo tài khoản" : "Đăng ký"}</button>
         <p className="alt">Đã có tài khoản? <Link href="/login">Đăng nhập</Link></p>
       </form>
     </main>

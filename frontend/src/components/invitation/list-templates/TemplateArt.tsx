@@ -14,14 +14,13 @@ export default function TemplateArt({ item, index }: { item: PublicTemplate; ind
   }, []);
 
   return (
-    <div className={`template-art theme-${index % 10}`}>
+    <div className={`template-art theme-${index % 3}`}>
       {item.thumbnail_url && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img ref={img} className="template-img" loading="lazy" src={item.thumbnail_url} alt={item.name} onError={() => setFailed(true)} />      ) : (
+        <img ref={img} className="template-img" loading="lazy" src={item.thumbnail_url} alt={item.name} onError={() => setFailed(true)} />
+      ) : (
         <>
-          <span className="template-kicker">SAVE THE DATE</span>
-          <span className="template-ornament">囍</span>
-          <span className="template-frame"><span>♥</span></span>
+          <span className="tc-seal lg" aria-hidden>囍</span>
           <span className="template-names">{item.name}</span>
         </>
       )}

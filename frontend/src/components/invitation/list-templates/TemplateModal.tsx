@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { type CatalogItem } from "../catalog";
 import TemplateArt from "./TemplateArt";
 import { demoPath, type PublicTemplate } from "../catalog";
 
+// Chỉ liệt kê tính năng mà hệ thống đang có thật.
 const FEATURES = [
-  "Tùy chỉnh nội dung", "Ảnh không giới hạn",
-  "Google Maps", "Đa ngôn ngữ",
-  "Ghi tên khách mời", "Chia sẻ qua link",
-  "Xác nhận tham dự", "Nhận lời chúc",
+  "Tùy chỉnh nội dung", "Album tối đa 30 ảnh",
+  "Google Maps", "Đếm ngược ngày cưới",
+  "Chia sẻ qua link", "Sổ lưu bút",
+  "QR nhận mừng cưới", "Nhạc nền",
 ];
 
 export default function TemplateModal({ item, index, onClose }: { item: PublicTemplate; index: number; onClose: () => void }) {
@@ -29,7 +29,7 @@ export default function TemplateModal({ item, index, onClose }: { item: PublicTe
   // The modal only mounts after a click, so window is always defined here.
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=${encodeURIComponent(window.location.origin + demo)}`;
 
-   return (
+  return (
     <div className="tm-back" onClick={onClose}>
       <div className="tm" role="dialog" aria-modal="true" aria-label={item.name} onClick={(e) => e.stopPropagation()}>
         <button className="tm-x" onClick={onClose} aria-label="Đóng">✕</button>
@@ -54,7 +54,7 @@ export default function TemplateModal({ item, index, onClose }: { item: PublicTe
 
           <p className="dim tm-note">Tạo miễn phí · Thử 3 ngày · Đẹp mới thanh toán<br />Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa</p>
           <div className="tm-btns">
-            <Link href="/admin/invitations/new" className="btn lg">+ Tạo thiệp</Link>
+            <Link href="/admin/invitations/new" className="btn lg">Tạo thiệp</Link>
             {item.has_demo
               ? <Link href={demo} target="_blank" className="btn ghost lg">Xem demo</Link>
               : <span className="btn ghost lg" aria-disabled style={{ opacity: 0.5, cursor: "default" }}>Chưa có demo</span>}

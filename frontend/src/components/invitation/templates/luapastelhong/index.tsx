@@ -104,7 +104,7 @@ const CSS = `
 .psp-intro :focus-visible{outline-color:#fff}
 
 /* ===== CSS GỐC CỦA MẪU LỤA PASTEL HỒNG ===== */
-.psp-root{position:relative;width:100%;max-width:480px;margin:0 auto;overflow-x:clip;background-color:#f5f1ee;container-type:inline-size;--psp-u:calc(100cqw / 420);color:var(--psp-ink);font-family:var(--psp-body);min-height:100vh}
+.psp-root{position:relative;width:100%;max-width:680px;margin:0 auto;overflow-x:clip;background-color:#f5f1ee;container-type:inline-size;--psp-u:calc(100cqw / 420);color:var(--psp-ink);font-family:var(--psp-body);min-height:100vh}
 .psp-silk{background:linear-gradient(#ffffff4d,#ffffff4d),#fff url(${IMG.silk}) center / cover no-repeat}
 .psp-paper{background:#f8f4f2 url(${IMG.paper}) center top / 100% auto repeat-y}
 .psp-cocoa{background:#6e4038 url(${IMG.silkDark}) center / cover no-repeat}
@@ -923,7 +923,7 @@ export default function LuaPastelHongTemplate({ data, preview }: TemplateProps) 
           {on("album") && GAL.length > 0 && (
             <section className="psp-paper" style={{ position: "relative", paddingBottom: 48 }}>
               <div style={{ position: "relative", height: u(337.1) }}>
-                <Photo src={GAL[0]} focus="50% 40%" onClick={() => setLb(0)} style={{ position: "absolute", left: 0, right: 0, top: 0, width: "100%", aspectRatio: "420 / 242.2" }} />
+                <Photo src={GAL[0]} focus="50% 0%" onClick={() => setLb(0)} style={{ position: "absolute", left: 0, right: 0, top: 0, width: "100%", aspectRatio: "420 / 242.2" }} />
                 <span aria-hidden style={{ position: "absolute", pointerEvents: "none", whiteSpace: "nowrap", left: u(151), top: u(155.06), fontFamily: "var(--psp-script)", fontSize: u(63.14), lineHeight: 1.6, color: "#f1f3f4" }}>{T.the}</span>
                 <h2 className="psp-reveal" style={{ position: "absolute", whiteSpace: "nowrap", left: u(115), top: u(236.06), fontFamily: "var(--psp-script)", fontSize: u(63.14), lineHeight: 1.6 }}>{T.album}</h2>
               </div>

@@ -46,9 +46,9 @@ export default function FocusEditor({ invitationId, item, onClose, onSaved }: {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.url} alt="" draggable={false} style={{ display: "block", maxWidth: "100%", maxHeight: "45vh" }} />
         <span style={{ position: "absolute", left: `${pos.x}%`, top: `${pos.y}%`, width: 22, height: 22, margin: "-11px 0 0 -11px",
-          borderRadius: "50%", border: "3px solid #fff", background: "rgba(255,45,149,.55)", boxShadow: "0 0 0 2px #000", pointerEvents: "none" }} />
+          borderRadius: "50%", border: "3px solid #fff", background: "rgba(167,46,35,.65)", boxShadow: "0 0 0 2px #000", pointerEvents: "none" }} />
       </div>
-      <div style={{ display: "flex", gap: 12, margin: "14px 0" }}>
+      <div style={{ display: "flex", gap: 12, margin: "16px 0" }}>
         {[["Thẻ dọc 3:4", "3/4"], ["Thẻ vuông", "1/1"]].map(([label, ratio]) => (
           <div key={ratio} style={{ textAlign: "center", fontSize: 12 }}>
             <div style={{ width: 120, aspectRatio: ratio, borderRadius: 8, backgroundImage: `url(${item.url})`, backgroundSize: "cover", backgroundPosition: css }} />
@@ -59,7 +59,7 @@ export default function FocusEditor({ invitationId, item, onClose, onSaved }: {
       {error && <p className="err" role="alert">{error}</p>}
       <div className="row">
         <button type="button" className="b g" onClick={onClose}>Hủy</button>
-        <button type="button" className="b" disabled={busy} onClick={save}>{busy ? "Đang lưu..." : "Lưu vị trí"}</button>
+        <button type="button" className="b" disabled={busy} onClick={save}>{busy ? "Đang lưu" : "Lưu vị trí"}</button>
       </div>
     </Modal>
   );

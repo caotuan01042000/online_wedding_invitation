@@ -66,7 +66,7 @@ const CSS = `
 .script{font-family:var(--f-script),cursive;line-height:1.15;font-weight:400}
 .up{text-transform:uppercase;letter-spacing:.06em}
 .dim{color:var(--dim)}
-.col{max-width:520px;margin:0 auto;background-color:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.25)}
+.col{max-width:680px;margin:0 auto;background-color:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.25)}
 .sec{padding:84px 26px;text-align:center;position:relative}
 .sec:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 18%,color-mix(in srgb,var(--acc) 7%,transparent) 0 70px,transparent 72px),radial-gradient(circle at 90% 72%,color-mix(in srgb,var(--acc) 6%,transparent) 0 90px,transparent 92px)}
 .sec>*{position:relative}

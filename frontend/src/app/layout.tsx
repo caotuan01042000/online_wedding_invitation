@@ -1,16 +1,19 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, Newsreader } from "next/font/google";
 import "./globals.css";
-import type { Viewport } from "next";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Giao diện: Be Vietnam Pro (vẽ cho tiếng Việt). Tiêu đề lớn: Newsreader.
+const ui = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-be-vietnam",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const head = Newsreader({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500"],
+  variable: "--font-newsreader",
+  display: "swap",
 });
 
 export default function RootLayout({
@@ -19,12 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-full antialiased`}
-      >
-        {children}
-      </body>
+    <html lang="vi" className={`${ui.variable} ${head.variable}`}>
+      <body className="min-h-full antialiased">{children}</body>
     </html>
   );
 }
