@@ -18,6 +18,7 @@ import MinimalismDoDamTemplate from "./templates/minimalismdodam";
 import PeonyRedTemplate from "./templates/peonyred";
 import ToHongDoTemplate from "./templates/tohongdo";
 import LuaPastelHongTemplate from "./templates/luapastelhong";
+import GiayNgaHongTemplate from "./templates/giayngahong";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 const templates: Record<string, ComponentType<TemplateProps>> = {
@@ -38,6 +39,7 @@ const templates: Record<string, ComponentType<TemplateProps>> = {
   peonyred: PeonyRedTemplate,
   tohongdo: ToHongDoTemplate,
   luapastelhong: LuaPastelHongTemplate,
+  giayngahong: GiayNgaHongTemplate
 };
 
 // Every template is wrapped in the shared responsive frame (shared/frame.css).
