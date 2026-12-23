@@ -70,7 +70,7 @@ export default function Header() {
               <button className="btn ghost sm" onClick={logout}>Đăng xuất</button>
             </>
           ) : (
-            <Link href="/login" className="tlink">Đăng nhập</Link>
+            ''
           )}
         </div>
       )}

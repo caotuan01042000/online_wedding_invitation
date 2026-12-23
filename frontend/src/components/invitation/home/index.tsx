@@ -43,7 +43,7 @@ export default function HomePage() {
           <h1>Thiệp cưới online, nhập một lần, gửi cho mọi khách mời</h1>
           <p className="lede">Bạn điền thông tin một lần, hệ thống tạo một đường link. Gửi qua Zalo hay Messenger, khách mở trên điện thoại là xem được thiệp, bản đồ và gửi lời chúc.</p>
           <div className="cta">
-            <Link href="/template" className="btn lg">Tạo thiệp ngay</Link>
+            <Link href="/list-templates" className="btn lg">Tạo thiệp ngay</Link>
             <a href="/list-templates" className="btn ghost lg">Xem mẫu</a>
           </div>
           <p className="fine">Tạo miễn phí · Thử 3 ngày · Đẹp mới thanh toán</p>

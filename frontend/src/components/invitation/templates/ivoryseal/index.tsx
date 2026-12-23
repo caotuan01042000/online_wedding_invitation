@@ -49,15 +49,33 @@ const ICONS = [
 ];
 
 const CSS = `
-.iv{min-height:100vh;background:#e9e0d1;font-family:var(--f-ebg),Georgia,serif;color:var(--ink)}
+.iv{
+  min-height:100vh;
+  background:var(--cream);
+  font-family:var(--f-ebg),Georgia,serif;
+  color:var(--ink);
+  overflow-x:hidden;
+}
 .iv *{box-sizing:border-box}
 .iv :is(h1,h2,h3,p,ol,figure,blockquote){margin:0;font-weight:400}
 .iv :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .sc{font-family:var(--f-pinyon),cursive}
 .cm{font-family:var(--f-corm),serif}
-.col{--u:min(calc(100cqw / 390),1.25px);width:100%;max-width:480px;margin:0 auto;container-type:inline-size;position:relative;overflow:hidden;
-  background-color:var(--cream);background-image:var(--bg-img);background-size:100% auto;background-repeat:repeat-y;box-shadow:0 0 60px rgba(90,70,40,.25)}
-.asset{position:absolute;pointer-events:none;max-width:none;height:auto;user-select:none}
+.col{
+  --u:min(calc(100cqw / 390),1.25px);
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  margin:0 auto;
+  container-type:inline-size;
+  position:relative;
+  overflow:hidden;
+  background-color:var(--cream);
+  background-image:var(--bg-img);
+  background-size:100% auto;
+  background-repeat:repeat-y;
+  box-shadow:0 0 60px rgba(90,70,40,.15);
+}
 
 /* ===== CỔNG: hai cánh bìa + dấu sáp ===== */
 .gate{position:fixed;inset:0;z-index:60;overflow:hidden;background:var(--cream);transition:opacity .5s .9s,visibility 0s 1.4s}
@@ -93,7 +111,15 @@ const CSS = `
 .hint{font:italic 500 15px/1 var(--f-corm),serif;color:var(--soft);letter-spacing:.06em;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 
 /* ===== BÌA: phong bì trồi ảnh ===== */
-.cover{position:relative;z-index:2;min-height:max(100svh,calc(var(--u)*760));display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*120) 0 calc(var(--u)*70);text-align:center}
+.cover{
+  z-index:2;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:calc(var(--u)*90) 0 calc(var(--u)*45);
+  text-align:center;
+}
 .corner{position:absolute;z-index:1}
 .cornerT{right:-6cqw;top:-2cqw;width:62cqw;transform-origin:100% 0;animation:iv-sway 7s ease-in-out infinite alternate}
 .cornerB{left:-8cqw;bottom:-1cqw;width:70cqw;transform-origin:0 100%;animation:iv-sway 8s ease-in-out -2s infinite alternate}
@@ -116,13 +142,15 @@ const CSS = `
 .ebq{position:absolute;right:calc(var(--u)*-40);bottom:calc(var(--u)*4);width:calc(var(--u)*128);z-index:5;transform-origin:30% 100%;animation:iv-sway 6.5s ease-in-out -1s infinite alternate}
 .cdate{margin-top:calc(var(--u)*34);font:500 calc(var(--u)*18)/1 var(--f-corm),serif;letter-spacing:.38em;color:var(--soft);position:relative;z-index:3}
 .cven{margin-top:calc(var(--u)*12);font:italic 500 calc(var(--u)*17)/1.2 var(--f-corm),serif;color:var(--soft);position:relative;z-index:3}
-.scrollcue{position:absolute;left:50%;bottom:18px;z-index:3;width:1px;height:34px;background:linear-gradient(var(--gold),transparent);animation:iv-cue 2s ease-in-out infinite}
-@keyframes iv-cue{50%{transform:translateY(8px);opacity:.4}}
+/* Không hiển thị thanh gợi ý cuộn ở bìa */
+.scrollcue{
+  display:none !important;
+}
 
 /* ===== KHỐI NỘI DUNG ===== */
 .sec{position:relative;z-index:2;padding:calc(var(--u)*64) calc(var(--u)*26);text-align:center}
 .vine{position:absolute;top:8%;width:15cqw;opacity:.9;z-index:0}
-.vine.l{left:-2cqw}.vine.r{right:-2cqw;transform:scaleX(-1)}
+.vine.l{left:-2cqw; transform:scaleX(-1)}.vine.r{right:-2cqw;}
 .hd{position:relative;z-index:1;margin-bottom:calc(var(--u)*32)}
 .hd .k{display:block;font:500 12px/1 var(--f-corm),serif;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
 .hd h2{margin-top:10px;font:500 calc(var(--u)*32)/1.15 var(--f-corm),serif;color:#5b4632}
@@ -187,7 +215,7 @@ const CSS = `
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:iv-fade 1.2s ease both}
 @keyframes iv-fade{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 .more{margin-top:calc(var(--u)*22)}
-.lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:6px;padding:14px;background:rgba(40,30,20,.92)}
+.lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:6px;padding:14px;}
 .lb .big{width:min(420px,78vw);height:min(80svh,620px);background-size:contain;background-position:center;background-repeat:no-repeat}
 .lb button{border:0;background:none;color:#fff;font-size:34px;cursor:pointer;padding:8px}
 .lb .x{position:absolute;top:10px;right:14px}
@@ -499,7 +527,6 @@ export default function IvorySealTemplate({ data, preview }: TemplateProps) {
           </div>
           <p className="cdate">{dateDots}</p>
           {W.venue && <p className="cven">{W.venue}</p>}
-          <span className="scrollcue" aria-hidden />
         </section>
 
         {/* LỜI MỜI */}
