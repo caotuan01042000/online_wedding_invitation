@@ -1297,7 +1297,7 @@ export default function LaPhongXanhTemplate({ data, preview }: TemplateProps) {
                         {sending ? T.wishSending : T.wishSend}
                       </button>
                     </div>
-                    {on("rsvp") && rsvpButton("lpx-rsvp-button")}
+                    {/* {on("rsvp") && rsvpButton("lpx-rsvp-button")} */}
                   </div>
                 </form>
                 <ul className="lpx-wishes" aria-live="polite">

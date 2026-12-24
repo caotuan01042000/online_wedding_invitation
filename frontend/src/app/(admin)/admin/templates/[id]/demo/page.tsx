@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
 import InvitationForm, { emptyForm, fromDetail, type Detail, type FormState, type Tpl } from "@/components/admin/InvitationForm";
 import MediaManager, { type MediaItem } from "@/components/admin/MediaManager";
+import { autoFillDemo } from "./autofill";
 
 interface T extends Tpl { demo_invitation_id: string | null }
 
@@ -83,6 +84,7 @@ export default function TemplateDemoPage() {
             templates={[tpl]}
             initial={initial}
             qrOptions={media.filter((m) => m.kind === "qr")}
+            autoFill={(f) => autoFillDemo(f, tpl.code)}
             onSubmit={save}
           />
           {tpl.demo_invitation_id && <MediaManager forDemo invitationId={tpl.demo_invitation_id} items={media} onChange={reloadMedia} />}        </>
