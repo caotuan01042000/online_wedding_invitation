@@ -109,11 +109,13 @@ interface Props {
   templates: Tpl[];
   initial: FormState;
   qrOptions?: MediaItem[]; // uploaded QR images (edit mode only)
+  autoFill?: (f: FormState) => FormState;
   onSubmit: (body: object) => Promise<void>; // throw ApiError to show field errors
   photoOptions?: MediaItem[];
 }
 
-export default function InvitationForm({ mode, templates, initial, qrOptions = [], photoOptions = [], onSubmit }: Props) {  const [f, setF] = useState<FormState>(initial);
+export default function InvitationForm({ mode, templates, initial, qrOptions = [], photoOptions = [], onSubmit, autoFill }: Props) {
+  const [f, setF] = useState<FormState>(initial);  
   const [fields, setFields] = useState<Errors>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -174,6 +176,14 @@ export default function InvitationForm({ mode, templates, initial, qrOptions = [
 
   return (
     <form onSubmit={submit} noValidate>
+      {autoFill && (
+        <div className="acts" style={{ marginBottom: 16 }}>
+          <button type="button" className="b g" disabled={busy}
+            onClick={() => { setF(autoFill(f)); setFields({}); setError(""); setSaved(false); }}>
+            Tự động điền thông tin
+          </button>
+        </div>
+      )}
       <div className="card sec">
         <h3>1. Mẫu thiệp</h3>
         <Field label="Chọn mẫu" error={fields.template_id}>
