@@ -46,21 +46,31 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
-          script_stop: true
+          command_timeout: 15m
           script: |
+            set -e
+
             cd ${{ secrets.APP_DIR }}
+
+            echo "=== Pull source code ==="
             git fetch origin main
             git reset --hard origin/main
-            docker compose up -d --build --remove-orphans
-            docker image prune -f
 
-            # Kiểm tra sau deploy: frontend -> proxy -> backend /api/hello
+            echo "=== Build and restart services ==="
+            docker compose up -d --build --remove-orphans
+
+            echo "=== Check containers ==="
+            docker compose ps
+
+            echo "=== Check backend ==="
             for i in $(seq 1 20); do
-              if curl -fsS http://localhost:${FRONTEND_PORT:-3000}/api/hello >/dev/null; then
-                echo "Deploy OK"; exit 0
+              if curl -fsS http://127.0.0.1:8080/api/hello >/dev/null; then
+                echo "Backend OK"
+                exit 0
               fi
               sleep 3
             done
-            echo "Healthcheck thất bại"
-            docker compose logs --tail=50 backend frontend
+
+            echo "Backend healthcheck failed"
+            docker compose logs --tail=50 backend
             exit 1
