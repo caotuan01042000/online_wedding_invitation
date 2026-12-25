@@ -5,13 +5,15 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"online-wedding-invitation/internal/domain/invitation"
-	"online-wedding-invitation/internal/domain/wish"
 	"online-wedding-invitation/internal/domain/template"
+	"online-wedding-invitation/internal/domain/wish"
 )
+const publicTemplatesPageSize = 20
 
 type PublicInvitationStore interface {
 	RenderPublished(ctx context.Context, slug string) (*invitation.Render, error)
@@ -29,7 +31,7 @@ type Public struct {
 }
 
 type PublicTemplateStore interface {
-	ListPublic(ctx context.Context) ([]template.PublicItem, error)
+	ListPublic(ctx context.Context, limit, offset int) ([]template.PublicItem, int, error)
 	DemoInvitationID(ctx context.Context, code string) (string, error)
 }
 
@@ -102,18 +104,30 @@ func (h *Public) SubmitWish(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// ListTemplates returns the active templates for the public gallery.
+
+// ListTemplates returns one page of active templates for the public gallery.
 //
-//	GET /api/public/templates
-//	200   : {"items": [{"id","code","name","description","thumbnail_url","tags","has_demo"}...]}
+//	GET /api/public/templates?page=1
+//	200   : {"items": [...], "total": 45, "page": 1, "page_size": 20}
 func (h *Public) ListTemplates(w http.ResponseWriter, r *http.Request) {
-	items, err := h.Templates.ListPublic(r.Context())
+	page, err := strconv.Atoi(r.URL.Query().Get("page"))
+	if err != nil || page < 1 {
+		page = 1
+	}
+	page = min(page, 100000) // tránh tràn số khi tính offset
+
+	items, total, err := h.Templates.ListPublic(r.Context(), publicTemplatesPageSize, (page-1)*publicTemplatesPageSize)
 	if err != nil {
 		log.Printf("public list templates: %v", err)
 		writeError(w, http.StatusInternalServerError, "lỗi hệ thống")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items":     items,
+		"total":     total,
+		"page":      page,
+		"page_size": publicTemplatesPageSize,
+	})
 }
 
 // DemoRender returns the render payload of a template's demo invitation.

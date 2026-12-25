@@ -1014,10 +1014,21 @@ export default function TapChiDoTemplate({ data, preview }: TemplateProps) {
 
   // khoá cuộn trang khi chưa mở thiệp
   useEffect(() => {
+    if (stage === "open") return;
     const el = document.documentElement;
     const prev = el.style.overflow;
-    if (stage !== "open") el.style.overflow = "hidden";
-    return () => { el.style.overflow = prev; };
+    const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
+    history.scrollRestoration = "manual"; // không cho trình duyệt tự khôi phục vị trí cuộn
+    el.style.overflow = "hidden";
+    toTop();
+    // phòng khi trình duyệt khôi phục vị trí trễ (sau khi ảnh, font tải xong)
+    window.addEventListener("scroll", toTop);
+
+    return () => {
+      window.removeEventListener("scroll", toTop);
+      el.style.overflow = prev;
+    };
   }, [stage]);
 
   useEffect(() => {

@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 
 // Các khối dùng chung cho trang chủ và trang danh sách mẫu.
 const STEPS = [
   { n: 1, t: "Chọn mẫu", d: "Thiệp đậm chất Việt Nam, đổi mẫu lúc nào cũng được" },
-  { n: 2, t: "Điền thông tin", d: "Tên cô dâu chú rể, ngày giờ, địa điểm, ảnh cưới" },
+  { n: 2, t: "Liên hệ với admin qua messenger hoặc Zalo", d: "Chọn liên hệ với admin qua messenger hoặc Zalo để nhập thông tin và tạo mẫu theo yêu cầu" },
   { n: 3, t: "Gửi thiệp", d: "Chia sẻ link qua Zalo, Messenger ngay lập tức" },
 ];
 
@@ -42,7 +43,7 @@ export function Steps({ alt }: { alt?: boolean }) {
           ))}
         </ol>
         <div className="after-steps">
-          <Link href="/template" className="btn lg">Bắt đầu tạo thiệp</Link>
+          <Link href="/#" className="btn lg">Bắt đầu tạo thiệp</Link>
         </div>
       </div>
     </section>
@@ -108,7 +109,7 @@ export function SwitchSection({ alt }: { alt?: boolean }) {
             <li>Link thiệp đã gửi không đổi, khách vẫn xem được bản mới nhất</li>
           </ul>
           <div className="cta">
-            <Link href="/template" className="btn">Tạo thiệp</Link>
+            <Link href="/Ê" className="btn">Tạo thiệp</Link>
             <a href="/list-templates" className="btn ghost">Xem tất cả mẫu</a>
           </div>
         </div>
@@ -141,10 +142,17 @@ export function Footer() {
     <footer className="foot">
       <div className="wrap">
         <div className="brand">
-          <span className="tc-seal" aria-hidden>囍</span>
+          <Image
+            src="/logo7.webp"
+            alt="Tri Kỷ - Thiệp cưới online"
+            width={260}
+            height={150}
+            priority
+            className="logo-img"
+          />
           <p>Thiệp cưới online cho gia đình Việt, không cần kỹ năng thiết kế.</p>
         </div>
-        <small>© {new Date().getFullYear()} Thiệp Cưới Online</small>
+        <small>© {new Date().getFullYear()} Tri Kỷ</small>
       </div>
     </footer>
   );

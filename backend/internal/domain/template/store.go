@@ -203,8 +203,13 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	return tx.Commit(ctx)
 }
 
-// ListPublic returns active templates for the public gallery.
-func (s *Store) ListPublic(ctx context.Context) ([]PublicItem, error) {
+// ListPublic returns one page of active templates and the total number of active ones.
+func (s *Store) ListPublic(ctx context.Context, limit, offset int) ([]PublicItem, int, error) {
+	var total int
+	if err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FROM tbl_templates WHERE is_active`).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	rows, err := s.pool.Query(ctx, `
 		SELECT t.id::text, t.code, t.name, t.description,
 			COALESCE(
@@ -215,9 +220,10 @@ func (s *Store) ListPublic(ctx context.Context) ([]PublicItem, error) {
 			t.config->'tags', t.demo_invitation_id IS NOT NULL
 		FROM tbl_templates t
 		WHERE t.is_active
-		ORDER BY t.created_at, t.code`)
+		ORDER BY t.created_at, t.code
+		LIMIT $1 OFFSET $2`, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -225,14 +231,14 @@ func (s *Store) ListPublic(ctx context.Context) ([]PublicItem, error) {
 	for rows.Next() {
 		var x PublicItem
 		if err := rows.Scan(&x.ID, &x.Code, &x.Name, &x.Description, &x.ThumbnailURL, &x.Tags, &x.HasDemo); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		if x.Tags == nil {
 			x.Tags = []string{}
 		}
 		items = append(items, x)
 	}
-	return items, rows.Err()
+	return items, total, rows.Err()
 }
 
 // DemoInvitationID returns the demo invitation of an active template, or ErrNotFound.
