@@ -32,7 +32,7 @@ func New(cfg *config.Config, users *user.Store, templates *template.Store, invit
 
 	mux.Handle("GET /", http.FileServer(http.Dir("web/static")))
 
-	return chain(mux, recoverer, logger) // recoverer is the outermost
+	return chain(mux, recoverer, logger, cors)
 }
 
 func registerSystemRoutes(mux *http.ServeMux) {
