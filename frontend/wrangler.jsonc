@@ -10,7 +10,9 @@
   ],
   "keep_vars": true,
   "vars": {
-    "BACKEND_URL": "https://api.triky.top"
+    "BACKEND_URL": "https://api.triky.top",
+    "NEXT_PUBLIC_MESSENGER_URL": "https://m.me/chuate.bongdem.948",
+    "NEXT_PUBLIC_ZALO_URL": "https://zalo.me/0365820902"
   },
   "assets": {
     "directory": ".open-next/assets",
