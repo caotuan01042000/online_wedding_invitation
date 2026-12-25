@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import "./admin.css";
+import Image from "next/image";
 
 const MENU = [
   { href: "/admin", label: "Tổng quan", exact: true },
@@ -35,7 +36,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="ad">
       <nav>
-        <h2><span className="tc-seal sm" aria-hidden>囍</span>Thiệp cưới</h2>
+        <Link href="/admin" className="logo">
+          <Image
+            src="/logo7.webp"
+            alt="Tri Kỷ - Thiệp cưới online"
+            width={260}
+            height={150}
+            priority
+            className="logo-img"
+          />
+      </Link>
         {MENU.map((m) => {
           const on = m.exact ? path === m.href : path.startsWith(m.href);
           return <Link key={m.href} href={m.href} className={on ? "on" : ""}>{m.label}</Link>;

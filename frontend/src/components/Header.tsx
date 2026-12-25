@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 interface Me {
   username: string;
@@ -50,9 +51,15 @@ export default function Header() {
 
   return (
     <header className="top">
-      <Link href="/home" className="logo" onClick={close}>
-        <span className="tc-seal" aria-hidden>囍</span>
-        <span className="wordmark">Thiệp Cưới</span>
+      <Link href="/" className="logo" onClick={close}>
+          <Image
+            src="/logo7.webp"
+            alt="Tri Kỷ - Thiệp cưới online"
+            width={260}
+            height={150}
+            priority
+            className="logo-img"
+          />
       </Link>
 
       <nav id="main-nav" className={menu ? "open" : ""}>

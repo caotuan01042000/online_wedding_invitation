@@ -160,6 +160,16 @@
 .mk .template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 20px; }
 .mk .template-card { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.pagination button { padding: 8px 16px; cursor: pointer; }
+.pagination button:disabled { opacity: 0.4; cursor: default; }
+
 /* Cửa sổ chi tiết mẫu */
 .mk .tm-back { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(30, 42, 31, 0.5); }
 .mk .tm { position: relative; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 48px; width: 100%; max-width: 960px; max-height: 92dvh; overflow: auto; padding: 40px; border: 1px solid var(--c-line); border-radius: var(--r-panel); background: var(--c-card); }
@@ -227,4 +237,30 @@
 @media (prefers-reduced-motion: reduce) {
   .mk .hero-txt > *, .mk .device, .mk .device-screen .shot { animation: none; }
   .mk .template-img, .mk .tcard a:hover .template-img, .mk .template-card:hover .template-img, .mk .tm-art:hover .template-img { transition: none; }
+}
+.logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  line-height: 0;
+}
+
+.logo-img {
+  display: block;
+  width: 130px;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .logo-img {
+    width: 15px;
+  }
+}
+
+@media (max-width: 380px) {
+  .logo-img {
+    width: 15px;
+  }
 }
