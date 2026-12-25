@@ -32,6 +32,14 @@
   --font-cjk: "Noto Serif TC", "Songti TC", "SimSun", "MS Mincho", serif;
 }
 
+@layer base {
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 @theme inline {
   --color-background: var(--c-bg);
   --color-foreground: var(--c-ink);
