@@ -90,7 +90,7 @@ export default function AnSungTemplate({ data, preview }: TemplateProps) {
     audio.current?.play().catch(() => {});
     setPhase("opening");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timer.current = setTimeout(() => setPhase("open"), reduced ? 300 : 2700);
+    timer.current = setTimeout(() => setPhase("open"), reduced ? 300 : 5300);
   };
   const autoScroll = (e: React.MouseEvent) => {
     if (preview || phase !== "open" || scrolled.current || (e.target as HTMLElement).closest("a,button,input,textarea,select,summary,label,dialog")) return;
@@ -131,7 +131,10 @@ export default function AnSungTemplate({ data, preview }: TemplateProps) {
           <p className="script">Đến dự lễ cưới của chúng tôi<br />Hôn phối &amp; Thành hôn</p>
           <div className="env">
             <div className="back" />
-            <div className="letter"><Cross /><span>{names}</span></div>
+            <div className="letter">
+              <img src={A + "card.webp"} alt="" />
+              <span style={{ fontSize: `min(6.6cqw, ${150 / names.length}cqw)` }}>{names}</span>
+            </div>
             <div className="front" />
             <div className="flap"><i /><p><b>{names}</b>{w.dateShort}</p></div>
             <button className="seal" onClick={open} aria-label="Mở thiệp">
@@ -389,18 +392,22 @@ const CSS = `
 .as .music[aria-pressed=true]{background:var(--gold)}
 .as :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .as .rv{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}.as .rv.in{opacity:1;transform:none}
-.as .intro{position:fixed;z-index:30;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(16px,2svh);padding:max(20px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#e3ebf0,#dde7ee);color:var(--navy);transition:opacity .6s 2.1s}
+.as .intro{position:fixed;z-index:30;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(16px,2svh);padding:max(20px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#e3ebf0,#dde7ee);color:var(--navy);transition:opacity .6s 4.6s}
 .as .intro>*{flex:none}.as .intro>.bloom{position:absolute}
 .as .corner{position:absolute;top:0;left:0;width:min(78vw,44svh,520px);aspect-ratio:15/16;background:url(${A}floral-corner.png) top left/contain no-repeat;pointer-events:none}
 .as .intro>.crest{margin:min(9svh,70px) 0 0;position:relative}.as .intro .crest .cross{width:26px;height:40px}
 .as .to{position:relative;font:400 clamp(15px,4.6vw,19px) var(--serif),serif;text-transform:uppercase}
 .as .script{position:relative;font:400 clamp(21px,min(6.8vw,3.9svh),34px)/1.45 var(--script),cursive}
-.as .env{position:relative;width:min(80vw,46svh,460px);aspect-ratio:4/3;perspective:1000px;container-type:inline-size;filter:drop-shadow(0 10px 14px #33465a2e)}
+.as .env{position:relative;z-index:2;width:min(80vw,46svh,460px);aspect-ratio:4/3;perspective:1000px;container-type:inline-size;}
 .as .back,.as .front,.as .letter{position:absolute;inset:0}
 .as .back{background:#e9dfc6}
-.as .letter{inset:8% 6%;z-index:1;background:var(--ivory);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px;font-size:6cqw;transition:transform 1s 1.1s cubic-bezier(.22,1,.36,1)}
+.as .back{box-shadow:0 10px 14px #33465a2e}
+.as .letter{box-shadow:0 4px 12px #33465a26;will-change:transform}
+.as .flap{will-change:transform}
+.as .seal{-webkit-tap-highlight-color:transparent}
+.as .letter{inset:8% 6%;z-index:1;background:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;font-size:6cqw;border:1px solid var(--gold);outline:1px solid #c5a66a66;outline-offset:-7px}
 .as .front{z-index:2;background:linear-gradient(32deg,transparent 49.6%,#c5a66a40 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(-32deg,transparent 49.6%,#c5a66a40 50%,transparent 51%) right/50% 100% no-repeat,#f8f1e0;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
-.as .flap{position:absolute;z-index:3;top:0;left:0;width:100%;height:62%;transform-origin:top;filter:drop-shadow(0 3px 4px #8a6d3540);transition:transform .9s .35s cubic-bezier(.65,0,.35,1),z-index 0s .8s}
+.as .flap{position:absolute;z-index:3;top:0;left:0;width:100%;height:62%;transform-origin:top;transition:transform .9s .35s cubic-bezier(.65,0,.35,1),z-index 0s .8s}
 .as .flap i{position:absolute;inset:0;background:linear-gradient(#fbf6e9,#f4ead3);clip-path:polygon(0 0,100% 0,55% 95%,52% 99%,50% 100%,48% 99%,45% 95%)}
 .as .flap p{position:relative;padding-top:11%;font:400 4.8cqw/1.7 var(--serif),serif;color:#a98a48;transition:opacity .3s .5s}
 .as .flap b{display:block;text-transform:uppercase;font-weight:500;padding:0 10%;line-height:1.4}
@@ -412,8 +419,15 @@ const CSS = `
 .as .tap svg{position:absolute;width:30px;height:30px;left:13px;top:13px}
 @keyframes as-tap{50%{transform:scale(.85)}}
 .as .verse{font:italic 400 clamp(12px,3.6vw,15px) var(--serif),serif;color:#8a6f35}
-.as .bloom{position:absolute;z-index:5;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 10%,#f8f7f2cc 40%,transparent 75%);transition:opacity .7s 1.7s}
-.as .opening{opacity:0}.as .opening .seal{transform:scale(1.35) rotate(12deg);opacity:0;pointer-events:none}.as .opening .flap{transform:rotateX(180deg);z-index:0}.as .opening .flap p{opacity:0}.as .opening .letter{transform:translateY(-48%)}.as .opening .bloom{opacity:1}
+.as .bloom{position:absolute;z-index:5;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 10%,#f8f7f2cc 40%,transparent 75%);transition:opacity .7s 4.3s}
+.as .opening{opacity:0}.as .opening .seal{transform:scale(1.35) rotate(12deg);opacity:0;pointer-events:none}.as .opening .flap{transform:rotateX(180deg);z-index:0}.as .opening .flap p{opacity:0}.as .opening .bloom{opacity:1}
+.as .opening .letter{animation:as-letter 2.2s 1.1s cubic-bezier(.45,0,.25,1) both}
+@keyframes as-letter{
+  0%{transform:none;z-index:1}
+  48%{transform:translateY(-105%);z-index:1}
+  48.1%{transform:translateY(-105%);z-index:5}
+  100%{transform:translateY(0) scale(1.1);z-index:5}
+}
 @media(max-height:600px){.as .verse,.as .tap{display:none}}
 .as img.sprig{object-fit:contain}
 .as img.stamp{background:none;box-shadow:none;object-fit:contain}
@@ -438,4 +452,7 @@ const CSS = `
 @keyframes as-in{from{opacity:0;transform:translateY(-12px) scale(.94)}}
 @media(min-width:900px){.as main{max-width:500px;font-size:15px;box-shadow:0 0 40px #33465a26}}
 @media(prefers-reduced-motion:reduce){.as *{animation:none!important;transition:none!important}.as .rv{opacity:1;transform:none}.as .frame path{stroke-dashoffset:0}.as .intro{transition:opacity .3s!important}}
+.as .letter{padding:0;border:0;outline:0;font-size:inherit}
+.as .letter img{width:100%;height:100%;object-fit:cover;display:block}
+.as .letter span{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;white-space:nowrap;line-height:1.5;font-family:var(--script),cursive;font-weight:400;color:var(--navy)}
 `;

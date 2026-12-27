@@ -11,6 +11,7 @@ import { ASSET, Countdown, Cross, Modal, SafeImg } from "./parts";
 import { useFx } from "./Fx";
 import { Schedule } from "./Schedule";
 import "./sacred.css";
+import { smoothScrollTo } from "@/utils/smoothScroll";
 
 const serif = Cormorant_Garamond({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--sv-serif" });
 const script = Pinyon_Script({ subsets: ["vietnamese", "latin"], weight: "400", variable: "--sv-script" });
@@ -40,6 +41,8 @@ export default function SacredVowTemplate({ data, preview }: TemplateProps) {
   const root = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const touchX = useRef(0);
+  const scrolled = useRef(false);
+
   useFx(root, stage === "leaving" || stage === "open");
 
   useEffect(() => {
@@ -58,6 +61,13 @@ export default function SacredVowTemplate({ data, preview }: TemplateProps) {
     root.current?.querySelectorAll("[data-r]:not(.in)").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [stage, photos.length]);
+
+  const autoScroll = (e: React.MouseEvent) => {
+    if (preview || stage !== "open" || scrolled.current) return;
+    if ((e.target as HTMLElement).closest("a,button,input,textarea,select,summary,label,form,dialog,[role=dialog]")) return;
+    scrolled.current = true;
+    smoothScrollTo(document.documentElement.scrollHeight, { duration: 45000 });
+  };
 
   const openEnvelope = () => {
     if (music) audio.current?.play().then(() => setPlaying(true)).catch(() => {});
@@ -87,7 +97,7 @@ export default function SacredVowTemplate({ data, preview }: TemplateProps) {
         <Envelope stage={stage} names={names} date={longDate(W.ceremony.at ?? W.party.at)} initials={initials.join(" ")} onOpen={openEnvelope} onRevealed={() => setStage((s) => (s === "opening" ? "leaving" : s))} onDone={() => setStage("open")} />
       )}
 
-      <main className="sv-page" inert={stage !== "open" ? true : undefined}>
+      <main className="sv-page" onClick={autoScroll} inert={stage !== "open" ? true : undefined}>
         <header className="sv-sec sv-hero">
           <Cross />
           <p data-fx="fade-down">Lễ Thành Hôn</p>
