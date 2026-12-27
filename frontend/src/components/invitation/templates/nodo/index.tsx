@@ -669,6 +669,15 @@ const EXTRA_CSS = `
 .nd .ndl-gift-empty{display:flex;align-items:center;justify-content:center;width:176px;height:176px;font-size:13px;color:#8A6A66;text-align:center}
 .nd .ndb-bar input[type=text]{min-height:0}
 .nd .ndc-withBar .ndb-wish input{border:0}
+.nd-lb{overflow:hidden;touch-action:pinch-zoom;user-select:none;cursor:pointer}
+.nd-lb .x{z-index:2}
+.nd-lb-open{animation:nd-lb-open .35s ease-out both}
+.nd-lb-next{animation:nd-lb-next .4s cubic-bezier(.2,.7,.2,1) both}
+.nd-lb-prev{animation:nd-lb-prev .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes nd-lb-open{from{opacity:0;transform:scale(.9)}}
+@keyframes nd-lb-next{from{opacity:0;transform:translateX(70px) scale(.97)}}
+@keyframes nd-lb-prev{from{opacity:0;transform:translateX(-70px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.nd-lb img{animation:none}}
 `;
 
 /* ===== Hiệu ứng khi cuộn (thay GSAP + ScrollTrigger của bản gốc, không cần thư viện) ===== */
@@ -921,6 +930,23 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
   const [playing, setPlaying] = useState(false);
   const [hint, setHint] = useState(false);
   const [lb, setLb] = useState<number | null>(null);
+
+  const [lbDir, setLbDir] = useState<"open" | "next" | "prev">("open");
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+
+  const openLb = (i: number) => { setLbDir("open"); setLb(i); };
+  const stepLb = (d: 1 | -1) => {
+    setLbDir(d === 1 ? "next" : "prev");
+    setLb((i) => (i === null ? null : (i + d + ALBUM.length) % ALBUM.length));
+  };
+
+  // tải trước ảnh kế bên để hiệu ứng không bị giật
+  useEffect(() => {
+    if (lb === null || !ALBUM.length) return;
+    [1, -1].forEach((d) => { new window.Image().src = ALBUM[(lb + d + ALBUM.length) % ALBUM.length]; });
+  }, [lb]);
+
   const [sheet, setSheet] = useState<null | "rsvp" | "gift">(null);
   const [giftIdx, setGiftIdx] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -1019,8 +1045,8 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setSheet(null); setLb(null); setCard(null); }
       if (lb !== null && ALBUM.length > 0) {
-        if (e.key === "ArrowLeft") setLb((lb + ALBUM.length - 1) % ALBUM.length);
-        if (e.key === "ArrowRight") setLb((lb + 1) % ALBUM.length);
+        if (e.key === "ArrowLeft") stepLb(-1);
+        if (e.key === "ArrowRight") stepLb(1);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -1364,13 +1390,13 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
                   {MAG.map((u, i) => (
                     <figure key={`${u}-${i}`} className={`ndc-magIt ndc-a${i + 1}`} data-fx="clip-left" data-fx-dur="1.1" data-fx-delay={i * 0.12}>
                       <span className="ndc-magNo">{pad(i + 1)}</span>
-                      <button type="button" aria-label={`Xem ảnh ${i + 1}`} onClick={() => setLb(i)}>
+                      <button type="button" aria-label={`Xem ảnh ${i + 1}`} onClick={() => openLb(i)}>
                         <Ph src={u} pos={posOf(u)} className="ndc-magPh" />
                       </button>
                     </figure>
                   ))}
                   <p className="ndc-magNote" data-fx="write" data-fx-dur="1.8">{T.albumNote[0]}<br />{T.albumNote[1]}</p>
-                  <button type="button" className="ndc-magMore" onClick={() => setLb(0)}>{T.albumMore} <span aria-hidden>→</span></button>
+                  <button type="button" className="ndc-magMore" onClick={() => openLb(0)}>{T.albumMore} <span aria-hidden>→</span></button>
                 </div>
                 {KEEP && (
                   <div className="ndc-keepWrap" data-fx="fade-up">
@@ -1583,11 +1609,31 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
 
       {/* LIGHTBOX */}
       {lb !== null && ALBUM.length > 0 && (
-        <div className="nd-lb" role="dialog" aria-label="Xem ảnh" onClick={() => setLb(null)}>
-          <button type="button" className="x" onClick={() => setLb(null)} aria-label={T.close}>✕</button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); setLb((lb + ALBUM.length - 1) % ALBUM.length); }} aria-label="Ảnh trước">‹</button>
-          <img src={ALBUM[lb]} alt="" onClick={(e) => e.stopPropagation()} />
-          <button type="button" onClick={(e) => { e.stopPropagation(); setLb((lb + 1) % ALBUM.length); }} aria-label="Ảnh sau">›</button>
+        <div
+          className="nd-lb" role="dialog" aria-label="Xem ảnh"
+          onClick={(e) => {
+            if (swiped.current) { swiped.current = false; return; }
+            stepLb(e.clientX > window.innerWidth / 2 ? 1 : -1);
+          }}
+          onTouchStart={(e) => {
+            swiped.current = false;
+            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            if (!touch.current) return;
+            const dx = e.changedTouches[0].clientX - touch.current.x;
+            const dy = e.changedTouches[0].clientY - touch.current.y;
+            touch.current = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+              swiped.current = true;
+              stepLb(dx < 0 ? 1 : -1);
+            }
+          }}
+        >
+          <button type="button" className="x" onClick={(e) => { e.stopPropagation(); setLb(null); }} aria-label={T.close}>✕</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); stepLb(-1); }} aria-label="Ảnh trước">‹</button>
+          <img key={lb} className={`nd-lb-${lbDir}`} src={ALBUM[lb]} alt="" draggable={false} />
+          <button type="button" onClick={(e) => { e.stopPropagation(); stepLb(1); }} aria-label="Ảnh sau">›</button>
           <div className="cnt">{lb + 1} / {ALBUM.length}</div>
         </div>
       )}

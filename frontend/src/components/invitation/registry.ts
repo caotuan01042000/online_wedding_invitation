@@ -24,6 +24,11 @@ import NoDoTemplate from "./templates/nodo";
 import TapChiTemplate from "./templates/tapchi";
 import NoDo2Template from "./templates/nodo2";
 import TapChiDoTemplate from "./templates/tapchido";
+import LaPhongNoTemplate from "./templates/laphongno";
+import SongHyTemplate from "./templates/songhy";
+import SacredVowTemplate from "./templates/sacredvow";
+import AnSungTemplate from "./templates/ansung";
+import HolyVintageTemplate from "./templates/holyvintage";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 const templates: Record<string, ComponentType<TemplateProps>> = {
@@ -49,7 +54,12 @@ const templates: Record<string, ComponentType<TemplateProps>> = {
   nodo: NoDoTemplate,
   tapchi: TapChiTemplate,
   nodo2: NoDo2Template,
-  tapchido: TapChiDoTemplate
+  tapchido: TapChiDoTemplate,
+  laphongno: LaPhongNoTemplate,
+  songhy: SongHyTemplate,
+  sacredvow: SacredVowTemplate,
+  ansung: AnSungTemplate,
+  holyvintage: HolyVintageTemplate
 };
 
 // Every template is wrapped in the shared responsive frame (shared/frame.css).

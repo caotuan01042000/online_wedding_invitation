@@ -33,7 +33,7 @@ const DEFAULTS = { primary: "#a2655a", deep: "#6b5246" };
 
 const T = {
   eyebrow: "Cùng nhau đi hết một đời", salute: "Trân trọng kính mời", guestDefault: "Quý khách", greet: "Thân mời", open: "Mở thiệp",
-  verse: "Hai trái tim, một lối về\nQua bao mùa nắng, mùa mưa vẫn gần\nXin mời bạn ghé chung vui\nChứng kiến ngày chúng mình thành một nhà.",
+  verse: "Hai tim chung một nhịp yêu\nQua bao năm tháng, càng nhiều nhớ thương\nHôm nay kết nghĩa uyên ương\nMời bạn chung bước, chung đường vui say.",
   famTitle: "Hai bên gia đình", famIntro: "Trân trọng báo tin\nlễ thành hôn của con chúng tôi",
   evTitle: "Thời gian và địa điểm", at: "Vào lúc", month: "Tháng", directions: "Chỉ đường",
   recTitle: "Thông tin tiệc cưới", recIntro: "Trân trọng kính mời bạn đến chung vui", recAt: "Tiệc mừng được tổ chức tại",
