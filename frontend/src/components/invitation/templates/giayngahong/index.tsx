@@ -85,10 +85,8 @@ const FALL = [
   { left: 70.4, color: "#d98f86", size: 14, sway: 12, dur: 11.2, delay: 1.7 },
 ];
 const BURST = ["#a2655a", "#d98f86", "#e9aea4", "#f6d3cc", "#fff8f0"];
-const PETAL_PATH = "M12 1.5C6.5 7 4.6 12.5 12 22.5 19.4 12.5 17.5 7 12 1.5Z";
-const PETAL_URI = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9dcd6"/><stop offset="1" stop-color="#d98f86"/></linearGradient></defs><path d="${PETAL_PATH}" fill="url(#g)"/><path d="M12 5v14" stroke="#fff" stroke-opacity=".4" stroke-width=".6"/></svg>`,
-)}")`;
+const PETALS = [1, 2, 3].map((n) => `${B}images/petal-${n}.webp`);
+const PETAL_URI = `url(${PETALS[0]})`;
 const TEX = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .27 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 const CSS = `
@@ -119,7 +117,7 @@ min-height:100vh;background:#e9dfd5;color:var(--ink);font-family:var(--f-serif);
 
 /* khu vực giấy: ảnh minh hoạ tuỳ chọn (--art) > hạt giấy > màu giấy */
 .gn-sec{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:calc(58 * var(--u)) 7% calc(54 * var(--u));
-background:var(--art,none) 0 0/100% 100% no-repeat,var(--tex),var(--paper)}
+background:var(--art,none) center/cover no-repeat,var(--tex),var(--paper)}
 ${ART_KEYS.map((k) => `.gn-s-${k}{--art:url(${B}images/${k}.webp)}`).join("\n")}
 .gn-sec>h2{font:500 var(--t-h2)/1.4 var(--f-serif);letter-spacing:.14em;text-transform:uppercase;margin-bottom:calc(30 * var(--u))}
 .gn-link{display:inline-flex;align-items:center;gap:calc(6 * var(--u));min-height:44px;font:500 var(--t-small)/1.4 var(--f-text);letter-spacing:.12em;text-transform:uppercase;color:var(--rose);border-bottom:1px solid color-mix(in srgb,var(--rose) 45%,transparent);padding:0;background:none;border-top:0;border-inline:0;cursor:pointer}
@@ -272,14 +270,14 @@ transition:opacity 1.4s ease var(--d,0ms),translate 1.65s cubic-bezier(.2,.65,.2
 @media(prefers-reduced-motion:reduce){.gn-petals{display:none}}
 
 /* ===== PHONG BÌ (màn hình mở thiệp) ===== */
-.gn-intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(to bottom right,#f5e1dc,#efd5cf,#e2bcb3);font-family:var(--f-text);font-variant-numeric:lining-nums}
+.gn-intro{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:hidden auto;background:linear-gradient(to bottom right,#f5e1dc,#efd5cf,#e2bcb3);font-family:var(--f-text);font-variant-numeric:lining-nums}
 .gn-intro.busy{pointer-events:none}
 .gn-intro :focus-visible{outline-color:#fff}
 .gn-fall{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .gn-fall>div{position:absolute;top:-30px}
 .gn-burst{position:absolute;inset:0;z-index:100;pointer-events:none}
 .gn-burst>div{position:absolute;left:50%;top:50%}
-.gn-env{position:relative;z-index:10}
+.gn-env{position:relative;z-index:10;margin:auto}
 .gn-env.away{animation:gn-away .8s ease-in forwards}
 .gn-env-in{position:relative;width:min(320px,88vw)}
 @media(min-width:768px){.gn-env-in{width:480px}}
@@ -422,6 +420,7 @@ function chime() {
       g.gain.exponentialRampToValueAtTime(0.001, st + 1.8);
       o.start(st); o.stop(st + 1.8);
     });
+    setTimeout(() => void ctx.close(), 3000);
   } catch { /* trình duyệt chặn âm thanh thì bỏ qua */ }
 }
 
@@ -437,34 +436,14 @@ function makeBurst() {
   });
 }
 
-function Petal({ fill }: { fill?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" fill={fill ?? "currentColor"} aria-hidden>
-      <path d={PETAL_PATH} />
-    </svg>
-  );
+function Petal({ n }: { n: number }) {
+  return <img src={PETALS[n % PETALS.length]} alt="" aria-hidden style={{ display: "block", width: "1em", height: "1em", objectFit: "contain" }} />;
 }
 
-// Nhành hoa vẽ bằng SVG (thay cho ảnh hoa), dùng ở phong bì và ảnh bìa
-function Sprig({ className }: { className?: string }) {
-  const leaves: [number, number, number][] = [[56, 168, -1], [62, 140, 1], [55, 112, -1], [60, 84, 1], [53, 56, -1], [56, 30, 1]];
-  const blossoms: [number, number, number][] = [[42, 72, 10], [74, 122, 12], [38, 152, 9]];
-  return (
-    <svg className={className} viewBox="0 0 120 220" fill="none" aria-hidden>
-      <path d="M60 218C58 160 64 100 52 8" stroke="#8f9b77" strokeWidth="1.6" strokeLinecap="round" />
-      {leaves.map(([x, y, s], i) => (
-        <ellipse key={i} cx={x + s * 10} cy={y} rx="4.6" ry="13" transform={`rotate(${s * 58} ${x + s * 10} ${y})`} fill="#a9b48f" fillOpacity=".78" />
-      ))}
-      {blossoms.map(([x, y, s], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse key={a} cx="0" cy={-s * 0.9} rx={s * 0.62} ry={s} transform={`rotate(${a})`} fill={i % 2 ? "#f1c9c2" : "#e8aaa0"} fillOpacity=".92" />
-          ))}
-          <circle r={s * 0.28} fill="#d9a85f" />
-        </g>
-      ))}
-    </svg>
-  );
+// Nhành hoa: s1 / a dùng sprig-a, s2 / b dùng sprig-b
+function Sprig({ className }: { className: string }) {
+  const v = /\b(s2|b)\b/.test(className) ? "b" : "a";
+  return <img className={className} src={`${B}images/sprig-${v}.webp`} alt="" aria-hidden />;
 }
 
 // Hiệu ứng xuất hiện khi cuộn tới: chỉ áp cho phần tử đang nằm dưới màn hình lúc mở thiệp
@@ -549,6 +528,7 @@ function usePetals(ref: RefObject<HTMLElement | null>, enabled: boolean) {
         const el = document.createElement("span");
         const size = rnd(14, 28);
         el.className = "gn-petal";
+        el.style.backgroundImage = `url(${PETALS[Math.floor(rnd(0, PETALS.length))]})`;
         Object.assign(el.style, { left: `${x + rnd(-14, 14)}px`, top: `${y + rnd(0, 8)}px`, width: `${size}px`, height: `${size}px` });
         layer.appendChild(el);
         const dur = rnd(3.2, 4.6), vx = rnd(-22, 22), fall = rnd(24, 58), acc = rnd(10, 22);
@@ -612,7 +592,7 @@ function Intro({ W, dateText, guest, phase, burst, onOpen }: { W: W; dateText: s
         <div className="gn-fall" aria-hidden>
           {FALL.map((x, i) => (
             <div key={i} style={css({ left: `${x.left}%`, color: x.color, fontSize: x.size, "--sway": `${x.sway}px`, animation: `gn-ambient-fall ${x.dur}s ease-in-out ${x.delay}s infinite` })}>
-              <Petal />
+              <Petal n={i} />
             </div>
           ))}
         </div>
@@ -621,7 +601,7 @@ function Intro({ W, dateText, guest, phase, burst, onOpen }: { W: W; dateText: s
         <div className="gn-burst" aria-hidden>
           {burst.map((b) => (
             <div key={b.id} style={css({ color: b.color, fontSize: b.size, textShadow: `0 0 10px ${b.color}`, "--dx": `${b.dx}px`, "--dy": `${b.dy}px`, "--rs": `${b.rs}deg`, "--re": `${b.re}deg`, animation: `gn-particle 1.4s cubic-bezier(.25,.46,.45,.94) ${b.delay}s forwards` })}>
-              <Petal />
+              <Petal n={b.id} />
             </div>
           ))}
         </div>
@@ -785,11 +765,11 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
 
   // Gợi ý "Chạm để phát nhạc" sau khi mở thiệp nếu nhạc chưa phát được
   useEffect(() => {
-    if (!open || !MUSIC || playing) return;
+    if (!open || !MUSIC) return;
     setHint(true);
     const id = setTimeout(() => setHint(false), 6000);
     return () => clearTimeout(id);
-  }, [open, MUSIC, playing]);
+  }, [open, MUSIC]);
 
   const openCard = () => {
     if (phase !== "idle" || open) return; // chặn bấm đúp
@@ -804,6 +784,7 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
   const toggleMusic = () => {
     const el = audio.current;
     if (!el) return;
+    setHint(false);
     if (playing) { el.pause(); setPlaying(false); } else { tryPlay(el).then(() => setPlaying(true)).catch(() => {}); }
   };
 
@@ -841,7 +822,7 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
   return (
     <div className={`gn ${serif.variable} ${script.variable} ${body.variable}`} style={vars}>
       <style>{CSS}</style>
-      {MUSIC && <audio ref={audio} src={MUSIC} loop preload="none" style={{ display: "none" }} />}
+      {MUSIC && <audio ref={audio} src={MUSIC} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ display: "none" }} />}
 
       {/* PHONG BÌ */}
       {!open && <Intro W={W} dateText={dateText} guest={guest} phase={phase} burst={burst} onOpen={openCard} />}
@@ -918,7 +899,7 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
                   {fams.map((f) => (
                     <article key={f.title} className="gn-fam-side">
                       <h3>{f.title}</h3>
-                      {f.parents.filter((x) => x.trim()).map((x) => <span key={x} className="gn-parent">{x}</span>)}
+                      {f.parents.filter((x) => x.trim()).map((x, i) => <span key={i} className="gn-parent">{x}</span>)}
                       {f.addr && <p className="gn-home">{paren(f.addr)}</p>}
                       <p className="gn-kid">{f.short}</p>
                       {f.rank && <p className="gn-rank">{f.rank}</p>}
@@ -949,7 +930,7 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
                       {W.startTime && <p>{T.partyStart}<strong>{W.startTime}</strong></p>}
                     </div>
                   )}
-                  {on("countdown") && left !== null && (
+                  {on("countdown") && left !== null && left > 0 && (
                     <>
                       <p className="gn-cd-title">{T.countdown}</p>
                       <div className="gn-cd" suppressHydrationWarning>
@@ -997,7 +978,7 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
                     );
                   })}
                 </div>
-                {GAL.length > 1 && (
+                {GAL.length > ALBUM_MAX && (
                   <button type="button" className="gn-link gn-more" onClick={(e) => { e.stopPropagation(); setLb(GAL.length > ALBUM_MAX ? ALBUM_MAX : 0); }}>{T.more}</button>
                 )}
               </section>
@@ -1040,14 +1021,14 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
             )}
 
             {/* XÁC NHẬN THAM DỰ */}
-            {on("rsvp") && (
+            {/* {on("rsvp") && (
               <section className="gn-sec gn-s-rsvp gn-rsvp">
                 <p className="gn-rsvp-script">{T.rsvpScript}</p>
                 <h2>{T.rsvp}</h2>
                 <p className="gn-rsvp-intro">{T.rsvpMsg}</p>
                 <button type="button" className="gn-btn gn-rsvp-open" onClick={(e) => { e.stopPropagation(); setRsvpDone(false); setDlg("rsvp"); }}>{T.rsvpSend}</button>
               </section>
-            )}
+            )} */}
 
             {/* HỘP MỪNG CƯỚI */}
             {on("gifts") && W.gifts.length > 0 && (
@@ -1146,13 +1127,13 @@ export default function GiayNgaHongTemplate({ data, preview }: TemplateProps) {
                         ))}
                       </div>
                       {rsvp.attend === "yes" && (
-                        <label>Số người đi cùng
+                        <label>Số người tham dự (tính cả bạn)
                           <select value={rsvp.guests} onChange={(e) => setRsvp({ ...rsvp, guests: e.target.value })}>
                             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} người</option>)}
                           </select>
                         </label>
                       )}
-                      <div className="gn-acts"><button type="button" className="gn-btn" onClick={sendRsvp}>{T.rsvpSend}</button></div>
+                      <div className="gn-acts"><button type="button" className="gn-btn" onClick={sendRsvp} disabled={!rsvp.name.trim()}>{T.rsvpSend}</button></div>
                     </div>
                   </>
                 )}

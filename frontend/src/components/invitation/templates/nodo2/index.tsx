@@ -860,32 +860,46 @@ function Sheet({ open, onClose, title, label, children }: { open: boolean; onClo
   );
 }
 
-function RsvpForm({ defaultName = "" }: { defaultName?: string }) {
-  const [f, setF] = useState({ name: defaultName, attend: "yes", count: "1", note: "", side: "" });
+function RsvpForm({ defaultName = "", onSend, sending }: {
+  defaultName?: string;
+  onSend: (name: string, text: string) => Promise<boolean>;
+  sending: boolean;
+}) {
+  const [f, setF] = useState({ name: defaultName, note: "" });
   const [msg, setMsg] = useState("");
-  const [done, setDone] = useState(false);
-  const submit = (e: React.FormEvent) => {
+  const [done, setDone] = useState("");
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.name.trim()) return setMsg("Vui lòng nhập họ và tên.");
-    // TODO: gọi POST /api/public/invitations/{slug}/rsvp khi có API (bỏ qua nếu preview)
-    setDone(true);
+    if (sending) return;
+    const name = f.name.trim();
+    const note = f.note.trim();
+    if (!name) return setMsg("Vui lòng nhập họ và tên.");
+    if (note.length < 3) return setMsg(T.wishShort);
+    setMsg("");
+    if (await onSend(name, note)) setDone(name);
+    else setMsg("Gửi chưa được, bạn thử lại nhé.");
   };
+
   if (done)
     return (
       <div className="ndl-done" role="status">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={HEART} /></svg>
-        <p>{f.attend === "yes" ? `Cảm ơn ${f.name}! Hẹn gặp bạn trong ngày vui.` : `Cảm ơn ${f.name} đã phản hồi. Rất tiếc không được đón bạn.`}</p>
+        <p>Cảm ơn {done}! Hẹn gặp bạn trong ngày vui.</p>
       </div>
     );
+
   return (
     <form noValidate className="ndl-form" onSubmit={submit}>
       <label>Họ và tên
-        <input type="text" maxLength={60} autoComplete="name" placeholder={T.namePh} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <input type="text" maxLength={40} autoComplete="name" placeholder={T.namePh} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       </label>
       <label>Lời nhắn
         <textarea rows={2} maxLength={200} placeholder="Trăm năm hạnh phúc!" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
       </label>
-      <button type="submit" className="ndl-btn ndl-submit">Gửi</button>
+      <button type="submit" className="ndl-btn ndl-submit" disabled={sending}>
+        {sending ? "Đang gửi..." : "Gửi"}
+      </button>
       <p className="ndl-msg ndl-err" role="status" aria-live="polite">{msg}</p>
     </form>
   );
@@ -1169,13 +1183,19 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
     setBurst((b) => [...b.slice(-18), ...add]);
   };
 
+  const postWish = async (name: string, msg: string) => {
+    if (!(await sendWishApi(name, msg))) return false;
+    setGuest(name);
+    setBubbles((b) => [...b, { key: ++keyRef.current, name, text: msg, me: true }]);
+    return true;
+  };
+
   const sendWish = async (e: React.FormEvent) => {
     e.preventDefault();
     const msg = text.trim();
     if (msg.length < 3) { setToast(T.wishShort); timers.current.push(setTimeout(() => setToast(""), 2600)); return; }
-    if (guest.trim().length < 1) { setAskName(true); return; }
-    if (await sendWishApi(guest.trim(), msg)) {
-      setBubbles((b) => [...b, { key: ++keyRef.current, name: guest.trim(), text: msg, me: true }]);
+    if (!guest.trim()) { setAskName(true); return; }
+    if (await postWish(guest.trim(), msg)) {
       setText("");
       setAskName(false);
     }
@@ -1433,7 +1453,7 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
                   <Art src={IMG.bow} className="ndc-formBow" />
                   <span className="ndc-formSeal" aria-hidden>♥</span>
                   <p className="ndc-formLead">{T.rsvpLead}</p>
-                  <RsvpForm />
+                  <RsvpForm onSend={postWish} sending={sending} />
                 </div>
               </section>
             )}
@@ -1558,7 +1578,7 @@ export default function NoDoTemplate({ data, preview }: TemplateProps) {
             {/* HỘP THOẠI KÉO TỪ DƯỚI LÊN */}
             {on("rsvp") && (
               <Sheet open={sheet === "rsvp"} onClose={() => setSheet(null)} title={T.rsvpTitle} label="Xác nhận tham dự">
-                <RsvpForm defaultName={guest} />
+                <RsvpForm defaultName={guest} onSend={postWish} sending={sending} />
               </Sheet>
             )}
             {W.gifts.length > 0 && (
