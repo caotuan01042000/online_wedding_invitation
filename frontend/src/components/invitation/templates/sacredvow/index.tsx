@@ -8,7 +8,7 @@ import { Wishes } from "./Wishes";
 import { toSacredVow } from "./adapter";
 import { Envelope } from "./Envelope";
 import { ASSET, Countdown, Cross, Modal, SafeImg } from "./parts";
-import { useFx } from "./fx";
+import { useFx } from "./Fx";
 import { Schedule } from "./Schedule";
 import "./sacred.css";
 
