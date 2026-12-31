@@ -29,6 +29,8 @@ import SongHyTemplate from "./templates/songhy";
 import SacredVowTemplate from "./templates/sacredvow";
 import AnSungTemplate from "./templates/ansung";
 import HolyVintageTemplate from "./templates/holyvintage";
+import ThuMocTemplate from "./templates/thumoc";
+import ToHongTemplate from "./templates/tohong";
 
 // Key = tbl_templates.code. A new template = one folder + one line here.
 const templates: Record<string, ComponentType<TemplateProps>> = {
@@ -59,7 +61,9 @@ const templates: Record<string, ComponentType<TemplateProps>> = {
   songhy: SongHyTemplate,
   sacredvow: SacredVowTemplate,
   ansung: AnSungTemplate,
-  holyvintage: HolyVintageTemplate
+  holyvintage: HolyVintageTemplate,
+  tohong: ToHongTemplate,
+  thumoc: ThuMocTemplate
 };
 
 // Every template is wrapped in the shared responsive frame (shared/frame.css).
