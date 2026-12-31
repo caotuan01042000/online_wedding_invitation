@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import "./header.css";
 
 interface Me {
   username: string;
@@ -13,7 +14,7 @@ interface Me {
 
 export default function Header() {
   const [me, setMe] = useState<Me | null>(null);
-  const [loaded, setLoaded] = useState(false); // tránh nháy nút trước khi biết là admin
+  const [loaded, setLoaded] = useState(false);
   const [menu, setMenu] = useState(false);
   const router = useRouter();
 

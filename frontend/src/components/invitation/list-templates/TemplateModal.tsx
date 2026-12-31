@@ -52,12 +52,12 @@ export default function TemplateModal({ item, index, onClose }: { item: PublicTe
             </div>
           )}
 
-          <p className="dim tm-note">Tạo miễn phí · Thử 3 ngày · Đẹp mới thanh toán<br />Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa</p>
+          <p className="dim tm-note">Tạo miễn phí · Đẹp mới thanh toán<br />Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa</p>
           <div className="tm-btns">
-            <Link href="/admin/invitations/new" className="btn lg">Tạo thiệp</Link>
+            {/* <Link href="/admin/invitations/new" className="btn lg">Tạo thiệp</Link> */}
             {item.has_demo
-              ? <Link href={demo} target="_blank" className="btn ghost lg">Xem demo</Link>
-              : <span className="btn ghost lg" aria-disabled style={{ opacity: 0.5, cursor: "default" }}>Chưa có demo</span>}
+              ? <Link href={demo} target="_blank"  className="btn lg">Xem demo</Link>
+              : <span className="btn lg" aria-disabled style={{ opacity: 0.5, cursor: "default" }}>Chưa có demo</span>}
           </div>
         </div>
       </div>

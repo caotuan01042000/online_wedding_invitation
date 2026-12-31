@@ -44,7 +44,7 @@ export default function TemplateGallery() {
     <section id="mau" className="gallery">
       <div className="gallery-heading">
         <h1>Mẫu thiệp mời đám cưới</h1>
-        <p>Tạo miễn phí · Thử 3 ngày · Đẹp mới thanh toán</p>
+        <p>Tạo miễn phí · Đẹp mới thanh toán</p>
         <small>Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa</small>
       </div>
       {error && <p className="dim">{error}</p>}

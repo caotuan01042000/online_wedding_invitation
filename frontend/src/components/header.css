@@ -1,0 +1,42 @@
+/*
+  Header trang marketing.
+  Token màu và font nằm trong app/globals.css.
+  Nút .btn dùng chung nên vẫn nằm trong file CSS còn lại.
+*/
+
+.mk .top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 32px; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
+
+/* Logo: chỉnh theo chiều cao để không bao giờ tràn khỏi header */
+.mk .logo { display: inline-flex; align-items: center; flex-shrink: 0; gap: 12px; line-height: 0; }
+.mk .logo-img { display: block; width: auto; height: 52px; object-fit: contain; }
+.mk .wordmark { font-family: var(--font-head); font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+
+.mk .top nav { display: flex; gap: 32px; margin: 0 auto; }
+.mk .top nav a { color: var(--c-ink2); font-size: 15px; transition: color 160ms var(--ease); }
+.mk .top nav a:hover { color: var(--c-ink); }
+.mk .who { display: flex; align-items: center; gap: 16px; }
+.mk .hello { font-size: 14px; color: var(--c-ink3); }
+.mk .menu-btn { display: none; width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; border-radius: var(--r-ctl); cursor: pointer; place-items: center; }
+.mk .menu-btn:hover { background: var(--c-raised); }
+
+/* Điện thoại */
+@media (max-width: 860px) {
+  .mk .top { gap: 8px; height: 60px; padding: 0 16px; }
+  .mk .logo-img { height: 46px; }
+  .mk .wordmark { font-size: 20px; }
+  .mk .who { margin-left: auto; gap: 8px; }
+  .mk .hello { display: none; }
+  /* Nút menu luôn nằm sát phải, kể cả khi không có cụm .who (admin, đang tải) */
+  .mk .menu-btn { display: grid; margin-left: auto; }
+  .mk .who + .menu-btn { margin-left: 0; }
+  .mk .top nav { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; gap: 0; margin: 0; padding: 8px 16px 16px; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
+  .mk .top nav.open { display: flex; }
+  .mk .top nav a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--c-line); font-size: 16px; }
+  .mk .top nav a:last-child { border-bottom: 0; }
+}
+
+/* Điện thoại nhỏ */
+@media (max-width: 380px) {
+  .mk .top { padding: 0 12px; }
+  .mk .logo-img { height: 40px; }
+}

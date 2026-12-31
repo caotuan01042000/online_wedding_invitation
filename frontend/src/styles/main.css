@@ -2,6 +2,7 @@
   Trang marketing (trang chủ + danh sách mẫu).
   Thay cho home.css, list-templates.css, botanical-theme.css, responsive-main.css.
   Token màu và font nằm trong app/globals.css.
+  CSS của header nằm trong header.css.
 */
 
 .mk { min-height: 100dvh; overflow-x: clip; background: var(--c-bg); color: var(--c-ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.6; }
@@ -26,18 +27,6 @@
 .mk .btn.ghost:hover { background: var(--c-raised); border-color: var(--c-line2); }
 .mk .btn.sm { min-height: 36px; padding: 0 12px; font-size: 14px; }
 .mk .btn.lg { min-height: 48px; padding: 0 24px; font-size: 16px; }
-
-/* Header */
-.mk .top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 32px; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
-.mk .logo { display: inline-flex; align-items: center; gap: 12px; }
-.mk .wordmark { font-family: var(--font-head); font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
-.mk .top nav { display: flex; gap: 32px; margin: 0 auto; }
-.mk .top nav a { color: var(--c-ink2); font-size: 15px; transition: color 160ms var(--ease); }
-.mk .top nav a:hover { color: var(--c-ink); }
-.mk .who { display: flex; align-items: center; gap: 16px; }
-.mk .hello { font-size: 14px; color: var(--c-ink3); }
-.mk .menu-btn { display: none; width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; border-radius: var(--r-ctl); cursor: pointer; place-items: center; }
-.mk .menu-btn:hover { background: var(--c-raised); }
 
 /* Bố cục chung */
 .mk .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
@@ -191,16 +180,6 @@
 
 /* Điện thoại */
 @media (max-width: 860px) {
-  .mk .top { gap: 8px; height: 60px; padding: 0 16px; }
-  .mk .wordmark { font-size: 20px; }
-  .mk .who { margin-left: auto; gap: 8px; }
-  .mk .hello { display: none; }
-  .mk .menu-btn { display: grid; }
-  .mk .top nav { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; gap: 0; margin: 0; padding: 8px 16px 16px; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
-  .mk .top nav.open { display: flex; }
-  .mk .top nav a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--c-line); font-size: 16px; }
-  .mk .top nav a:last-child { border-bottom: 0; }
-
   .mk .wrap { padding: 0 20px; }
   .mk .sec { padding: 64px 0; }
   .mk .sec-head, .mk .gallery-heading { margin-bottom: 32px; }
@@ -237,30 +216,4 @@
 @media (prefers-reduced-motion: reduce) {
   .mk .hero-txt > *, .mk .device, .mk .device-screen .shot { animation: none; }
   .mk .template-img, .mk .tcard a:hover .template-img, .mk .template-card:hover .template-img, .mk .tm-art:hover .template-img { transition: none; }
-}
-.logo {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  text-decoration: none;
-  line-height: 0;
-}
-
-.logo-img {
-  display: block;
-  width: 130px;
-  height: auto;
-  object-fit: contain;
-}
-
-@media (max-width: 768px) {
-  .logo-img {
-    width: 15px;
-  }
-}
-
-@media (max-width: 380px) {
-  .logo-img {
-    width: 15px;
-  }
 }
